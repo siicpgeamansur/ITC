@@ -1,5 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Atelier Dictionnaires et hachage</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atelier Dictionnaires et hachage</title><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,6 +93,7 @@ fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
 .ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
 .ctable th{background:var(--panel2);font-weight:600}
 .retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.analogy{background:#fff6e0;border-left:3px solid #e08a00;border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0;font-size:14px}
 .formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
 pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
 .gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
@@ -106,7 +106,9 @@ pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2)
 #ws .small{font-size:12.5px}
 .opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
 .opts input[type=range]{width:200px;max-width:100%}
-.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.opts input[type=text]{font-family:var(--font-mono)}
+.opts .fld input[type=text]{width:150px;max-width:100%}
+.opts .fld input.wide{width:260px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
 .chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
@@ -115,6 +117,7 @@ pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2)
 .stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
 .verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
 .verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.verdict.goal{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
 .dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
 .dt{border-collapse:collapse;width:100%;font-size:13.5px}
 .dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -124,21 +127,35 @@ pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2)
 /* cellules de table de hachage */
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
 .bucket{border:1px solid var(--line);border-radius:8px;background:#fff;min-height:64px;padding:4px 6px}
+button.bucket{font:inherit;text-align:left;cursor:pointer;display:block;width:100%}
+button.bucket:hover{border-color:var(--accent);background:var(--accent-soft)}
+.bucket.target{outline:3px solid var(--warn);outline-offset:1px}
 .bucket .bi{font:11px var(--font-mono);color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:2px;margin-bottom:4px}
 .bucket .pkt{display:block;font:12px var(--font-mono);padding:2px 4px;border-radius:4px;margin:2px 0;background:var(--accent-soft);color:var(--accent-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bucket .pkt.coll{background:rgba(192,40,31,.15);color:var(--bad)}
 .bucket .pkt.hit{background:rgba(30,122,46,.18);color:var(--ok)}
 .bucket.empty .bi{color:#9aa3ad}
+.bucket.onpath{border-color:var(--warn);box-shadow:0 0 0 2px rgba(154,91,0,.25)}
 .bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
 .bar .lab{width:120px;color:var(--muted);font-size:12.5px}
 .bar .track{flex:1;background:var(--panel2);border-radius:4px;height:14px;overflow:hidden}
 .bar .fill{height:100%;background:var(--accent)}
-.bar .fill.ok{background:var(--ok)}.bar .fill.bad{background:var(--bad)}
+.bar .fill.ok{background:var(--ok)}.bar .fill.bad{background:var(--bad)}.bar .fill.warn{background:#e08a00}
 .bar .val{width:80px;text-align:right;font-family:var(--font-mono);font-size:12.5px}
 .hashout{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:4px 0}
+.st{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
+.st .n{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;margin-top:1px}
+.st .big{display:block;font-family:var(--font-mono);font-size:12.5px;word-break:break-all}
+.probes{margin:6px 0;padding-left:22px}.probes li{margin:3px 0;font-size:13.5px}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:13px}
+.flow .bx{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-weight:500}
+.flow .ar{color:var(--muted);font-size:16px}
+.pred{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;margin:8px 0}
+.pred .chips{margin:6px 0 2px}
 @media (max-width:820px){
   .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
-  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:62%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body.act-open #ws{padding-bottom:calc(62vh + 20px)}
   .work{flex-direction:column;gap:8px}
   .grid2{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
   .bar .lab{width:86px}
@@ -191,8 +208,8 @@ const WORKSHOPS = [];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 const fmt = (x, d = 2) => { const r = Math.round(x * 10 ** d) / 10 ** d; return String(Object.is(r, -0) ? 0 : r).replace('.', ','); };
-const ALGO_NAME = { mut: 'Mutabilité', dict: 'Dictionnaire', app: 'Applications', expl: 'Exploitation', table: 'Table de hachage', hash: 'Fonction hash', bonne: 'Bonne fonction' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cmpFr = (a, b) => a.localeCompare(b, 'fr');
 
 /* ---------- clés : int, float ou str, comme en Python ---------- */
 const FLOAT_RE = /^[+-]?(\d+\.\d*|\.\d+|\d+(?=[eE]))([eE][+-]?\d+)?$/;
@@ -227,6 +244,23 @@ function egcd(a, b) { let [r0, r1, s0, s1] = [a, b, 1n, 0n]; while (r1 !== 0n) {
 function modInv(a, m) { const [g, x] = egcd(((a % m) + m) % m, m); return g === 1n ? ((x % m) + m) % m : null; }
 function sci(x, d) { d = d === undefined ? 2 : d; if (!isFinite(x)) return '∞'; if (Math.abs(x) < 1e6) return fmtN(Math.round(x)); const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'; return fmt(m, d) + ' × 10' + String(e).split('').map(c => sup[+c]).join(''); }
 
+/* paradoxe des anniversaires : probabilité d'au moins une collision, et n pour atteindre 50 % */
+function pColl(n, N) {
+  if (n <= 1) return 0;
+  if (n > N) return 1;
+  if (N <= 1e6 && n <= 5000) { let q = 1; for (let i = 0; i < n; i++) q *= (N - i) / N; return 1 - q; }
+  const x = n * (n - 1) / (2 * N) + (n - 1) * n * (2 * n - 1) / (12 * N * N);
+  return -Math.expm1(-x);
+}
+function n50(N) {
+  if (N <= 1e6) { let q = 1, n = 0; while (n < N) { q *= (N - n) / N; n++; if (1 - q >= 0.5) return n; } return n; }
+  return 1.1774 * Math.sqrt(N);
+}
+
+/* hash pédagogique : quatre noms d'animaux avec des hashs courts, pour calculer à la main (m = 8 : 5, 2, 7, 5) */
+const COURSE_HASH = { vache: 1573n, cochon: 2218n, poule: 3047n, veau: 4021n };
+let HOV = null;
+
 /* hash d'une clé (int, float, str), réduit modulo m */
 const hcache = new Map();
 function fracParts(x) {
@@ -240,6 +274,7 @@ function fracParts(x) {
   return { M, k };
 }
 function hashOf(ki, salt) {
+  if (HOV && ki.type === 'str' && HOV[ki.s] !== undefined) return HOV[ki.s];
   const sk = ki.id + '|' + (ki.type === 'str' ? String(salt || 0) : '');
   let r = hcache.get(sk);
   if (r !== undefined) return r;
@@ -262,6 +297,16 @@ const bmod = (h, m) => ((h % BigInt(m)) + BigInt(m)) % BigInt(m);
 const isPow2 = m => m > 0 && (m & (m - 1)) === 0;
 const isPrime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const PHI = (Math.sqrt(5) - 1) / 2;
+/* réduction d'un hash en indice de case */
+function reduce(hh, m, red) {
+  if (red === 'mod') return Number(bmod(hh, m));
+  if (red === 'mask') return Number(hh & BigInt(m - 1));
+  return Math.floor(m * ((Number(BigInt.asUintN(32, hh)) * PHI) % 1));
+}
+const h2Of = (hh, m) => 1 + Number(bmod(hh, Math.max(2, m) - 1));
+/* i-ème case essayée après la case de départ */
+const stepper = (method, home, i, h2, m) => method === 'lin' ? (home + i) % m : method === 'quad' ? (home + i * i) % m : (home + i * h2) % m;
 
 /* table de hachage : construction */
 function buildTable(entries, m, red, method, salt) {
@@ -270,15 +315,8 @@ function buildTable(entries, m, red, method, salt) {
   const info = {}, failed = [];
   let collisions = 0, totalProbes = 0, maxProbe = 0;
   const home = new Array(m).fill(0);
-  const hv = ki => {
-    const hh = hashOf(ki, salt);
-    if (red === 'mod') return Number(bmod(hh, m));
-    if (red === 'mask') return Number(hh & BigInt(m - 1));
-    return Math.floor(m * ((Number(BigInt.asUintN(32, hh)) * ((Math.sqrt(5) - 1) / 2)) % 1));
-  };
-  const h2 = ki => 1 + Number(bmod(hashOf(ki, salt), m - 1));
   for (const e of entries) {
-    const k = e.id, hh = hv(e.ki);
+    const k = e.id, hf = hashOf(e.ki, salt), hh = reduce(hf, m, red), hd = h2Of(hf, m);
     home[hh]++;
     if (chain) {
       const probes = T[hh].length + 1;
@@ -289,7 +327,7 @@ function buildTable(entries, m, red, method, salt) {
     } else {
       let placed = false, probes = 0;
       for (let i = 0; i < m; i++) {
-        const j = method === 'lin' ? (hh + i) % m : method === 'quad' ? (hh + i * i) % m : (hh + i * h2(e.ki)) % m;
+        const j = stepper(method, hh, i, hd, m);
         probes++;
         if (T[j] === null) { T[j] = k; info[k] = { home: hh, slot: j, probes, placed: true }; placed = true; break; }
       }
@@ -300,26 +338,21 @@ function buildTable(entries, m, red, method, salt) {
   }
   const n = entries.length;
   const empty = chain ? T.filter(b => b.length === 0).length : T.filter(x => x === null).length;
-  return { m, T, info, failed, collisions, avg: n ? totalProbes / n : 0, maxProbe, empty, home, chain, n };
+  return { m, T, info, failed, collisions, avg: n ? totalProbes / n : 0, maxProbe, empty, home, chain, n, salt };
 }
 /* liste des cases visitées pour une clé (pour le surlignage) */
 function pathFor(B, ki, red, method) {
   const m = B.m, path = [], id = ki.id;
-  const hv = hh => {
-    if (red === 'mod') return Number(bmod(hh, m));
-    if (red === 'mask') return Number(hh & BigInt(m - 1));
-    return Math.floor(m * ((Number(BigInt.asUintN(32, hh)) * ((Math.sqrt(5) - 1) / 2)) % 1));
-  };
-  const h = hv(hashOf(ki, B.salt || 0n));
+  const hf = hashOf(ki, B.salt || 0n), hm = reduce(hf, m, red);
   if (B.chain) {
-    const b = B.T[h];
-    path.push({ b: h, pos: -1 });
-    for (let i = 0; i < b.length; i++) { path.push({ b: h, pos: i }); if (b[i] === id) return { path, found: true, probes: i + 1 }; }
+    const b = B.T[hm];
+    path.push({ b: hm, pos: -1 });
+    for (let i = 0; i < b.length; i++) { path.push({ b: hm, pos: i }); if (b[i] === id) return { path, found: true, probes: i + 1 }; }
     return { path, found: false, probes: b.length };
   }
-  const h2 = 1 + Number(bmod(hashOf(ki, B.salt || 0n), m - 1));
+  const hd = h2Of(hf, m);
   for (let i = 0; i < m; i++) {
-    const j = method === 'lin' ? (h + i) % m : method === 'quad' ? (h + i * i) % m : (h + i * h2) % m;
+    const j = stepper(method, hm, i, hd, m);
     path.push({ b: j, pos: 0 });
     if (B.T[j] === id) return { path, found: true, probes: i + 1 };
     if (B.T[j] === null) return { path, found: false, probes: i + 1 };
@@ -329,7 +362,7 @@ function pathFor(B, ki, red, method) {
 
 /* ---------- exemples de dictionnaires ---------- */
 const PRESETS = {
-  mdp: { name: 'mots_de_passe', text: '"M. Chomette" : "artif"\n"M. Catry" : "ETOPS"' },
+  mdp: { name: 'comptes_piratés', text: '"alice" : "123456"\n"bruno" : "azerty"\n"chloe" : "motdepasse"\n"david" : "T7#kq9Lz!x"' },
   couleurs: { name: 'couleurs', text: '"rouge" : (255, 0, 0)\n"jaune" : (255, 255, 0)\n"blanc" : (255, 255, 255)' },
   notes: { name: 'notes', text: '"Alice" : 14\n"Bruno" : 9\n"Chloé" : 17\n"Alice2" : 14' },
   animaux: { name: 'animaux', text: 'vache : 1000\ncochon : 6.5\npoule : None' },
@@ -357,26 +390,9 @@ function parseEntries(text) {
   }
   return { out, dup };
 }
-const makeRecords = keys => keys.map((k, i) => ({ k, tag: String.fromCharCode(97 + i) }));
-function stableCheck(input, out) {
-  for (let i = 1; i < out.length; i++) if (out[i - 1].k === out[i].k && input.indexOf(out[i - 1]) > input.indexOf(out[i])) return { ok: false, a: out[i], b: out[i - 1] };
-  return { ok: true };
-}
-function sortRecords(algo, items) {
-  const a = items.slice(), n = a.length;
-  if (algo === 'selection') { for (let i = 0; i < n - 1; i++) { let m = i; for (let j = i + 1; j < n; j++) if (a[j].k < a[m].k) m = j; if (m !== i) [a[i], a[m]] = [a[m], a[i]]; } return a; }
-  if (algo === 'insertion') { for (let i = 1; i < n; i++) { const x = a[i]; let j = i; while (j > 0 && a[j - 1].k > x.k) { a[j] = a[j - 1]; j--; } a[j] = x; } return a; }
-  if (algo === 'fusion') {
-    const ms = x => { if (x.length <= 1) return x; const m = x.length >> 1, l = ms(x.slice(0, m)), r = ms(x.slice(m)), res = []; let i = 0, j = 0; while (i < l.length && j < r.length) { if (l[i].k <= r[j].k) res.push(l[i++]); else res.push(r[j++]); } return res.concat(l.slice(i), r.slice(j)); };
-    return ms(a);
-  }
-  if (algo === 'rapide') { const qs = (lo, hi) => { if (lo >= hi) return; const p = a[hi]; let i = lo; for (let j = lo; j < hi; j++) if (a[j].k < p.k) { [a[i], a[j]] = [a[j], a[i]]; i++; } [a[i], a[hi]] = [a[hi], a[i]]; qs(lo, i - 1); qs(i + 1, hi); }; qs(0, n - 1); return a; }
-  return a.slice().sort((p, q) => p.k - q.k);
-}
 /* fréquence : plus fréquent d'une liste, avec dictionnaire */
 function freqOf(L) { const o = new Map(); for (const x of L) o.set(x, (o.get(x) || 0) + 1); return o; }
-function frequent(L) { if (!L.length) return null; const oc = freqOf(L); let best = null, bm = 0; oc.forEach((c, k) => { if (c > bm) { bm = c; best = k; } }); return best; }
-/* arbre / graphe : parseur simple pour G = {sommet: [voisins] ou {voisin: poids}} */
+/* graphe : parseur simple pour G = {sommet: [voisins] ou {voisin: poids}} */
 function parseGraph(text) {
   const g = new Map(), errs = []; let weighted = false;
   for (const line of text.split('\n')) {
@@ -426,20 +442,22 @@ const COURS_POISSON = {
 };
 /* mesure : multiples et modulo */
 function usedCases(s, K, N) { const cnt = new Array(N).fill(0); const lines = []; for (let i = 1; i <= K; i++) { const k = s * i, c = k % N; lines.push({ k, c, coll: cnt[c] > 0 }); cnt[c]++; } return { cnt, lines, used: cnt.filter(x => x > 0).length }; }
-/* recherche dichotomie sur un extrait */
-const MOTS = ['abattre', 'abeille', 'abricot', 'acheter', 'aimer', 'amour', 'arbre', 'avion', 'bateau', 'beurre', 'bonjour', 'cadeau', 'chaise', 'chapeau', 'cheval', 'ciel', 'citron', 'dormir', 'école', 'fenêtre', 'fleur', 'fromage', 'gare', 'hôpital', 'jardin', 'journal', 'lait', 'lune', 'maison', 'montagne', 'musique', 'nuage', 'obnubilé', 'océan', 'oiseau', 'orange', 'papier', 'plage', 'pomme', 'pont', 'quartier', 'rivière', 'soleil', 'table', 'train', 'vélo', 'voiture', 'zèbre'].sort();
+/* recherche dichotomie sur un extrait trié selon l'ordre alphabétique français */
+const MOTS = ['abattre', 'abeille', 'abricot', 'acheter', 'aimer', 'amour', 'arbre', 'avion', 'bateau', 'beurre', 'bonjour', 'cadeau', 'chaise', 'chapeau', 'cheval', 'ciel', 'citron', 'dormir', 'école', 'fenêtre', 'fleur', 'fromage', 'gare', 'hôpital', 'jardin', 'journal', 'lait', 'lune', 'maison', 'montagne', 'musique', 'nuage', 'obnubilé', 'océan', 'oiseau', 'orange', 'papier', 'plage', 'pomme', 'pont', 'quartier', 'rivière', 'soleil', 'table', 'train', 'vélo', 'voiture', 'zèbre'].sort(cmpFr);
 function planSearch(word) {
-  const steps = []; let lo = 0, hi = MOTS.length - 1;
-  steps.push({ lo, hi, mid: null, t: 'Zone de recherche : les 48 mots (indices 0 à 47).' });
+  word = String(word).trim().toLowerCase();
+  const steps = []; let lo = 0, hi = MOTS.length - 1, cmps = 0;
+  steps.push({ lo, hi, mid: null, t: 'Zone de recherche : les ' + MOTS.length + ' mots (indices 0 à ' + (MOTS.length - 1) + ').' });
   let found = false;
   while (lo <= hi) {
-    const mid = (lo + hi) >> 1, c = MOTS[mid];
-    if (c === word) { steps.push({ lo, hi, mid, res: 'eq', t: 'liste[' + mid + '] = « ' + c + ' » : égal au mot cherché.' }); found = true; break; }
-    if (c < word) { steps.push({ lo, hi, mid, res: 'lt', t: 'liste[' + mid + '] = « ' + c + ' » < « ' + esc(word) + ' » : on élimine la moitié basse.' }); lo = mid + 1; }
-    else { steps.push({ lo, hi, mid, res: 'gt', t: 'liste[' + mid + '] = « ' + c + ' » > « ' + esc(word) + ' » : on élimine la moitié haute.' }); hi = mid - 1; }
+    const mid = (lo + hi) >> 1, c = MOTS[mid], r = cmpFr(c, word);
+    cmps++;
+    if (r === 0) { steps.push({ lo, hi, mid, res: 'eq', t: 'liste[' + mid + '] = « ' + c + ' » : égal au mot cherché.' }); found = true; break; }
+    if (r < 0) { steps.push({ lo, hi, mid, res: 'lt', t: 'liste[' + mid + '] = « ' + c + ' » vient avant « ' + esc(word) + ' » : on élimine la moitié basse.' }); lo = mid + 1; }
+    else { steps.push({ lo, hi, mid, res: 'gt', t: 'liste[' + mid + '] = « ' + c + ' » vient après « ' + esc(word) + ' » : on élimine la moitié haute.' }); hi = mid - 1; }
   }
-  steps.push({ lo, hi, mid: null, done: true, found, t: found ? '<b>Trouvé</b> après ' + (steps.length - 1) + ' comparaison' + (steps.length > 2 ? 's' : '') + '.' : '<b>Absent</b> : la zone est vide après ' + (steps.length - 1) + ' comparaisons.' });
-  return { steps, found };
+  steps.push({ lo, hi, mid: null, done: true, found, t: found ? '<b>Trouvé</b> après ' + cmps + ' comparaison' + (cmps > 1 ? 's' : '') + '.' : '<b>Absent</b> : la zone est vide après ' + cmps + ' comparaison' + (cmps > 1 ? 's' : '') + '.' });
+  return { steps, found, cmps, word };
 }
 
 /* ---------- scénarios de mutabilité ---------- */
@@ -450,6 +468,7 @@ const SCENARIOS = {
 L = [1, 2, 3]
 ajoute(L)
 print(L)   # [1, 2, 3, 4]`,
+    pred: { q: 'Avant de lancer : que vaudra L après <code>ajoute(L)</code> ?', o: ['[1, 2, 3]', '[1, 2, 3, 4]'], a: 1, w: 'La liste est mutable et la fonction la modifie sur place : effet de bord visible.' },
     steps: [
       { line: 3, g: { L: 'o1' }, f: null, o: { o1: ['list', '[1, 2, 3]'] }, t: 'On crée une liste : c\'est l\'objet <b>o1</b>. Le nom <code>L</code> est une étiquette qui y pointe.' },
       { line: 4, g: { L: 'o1' }, f: { l: 'o1' }, o: { o1: ['list', '[1, 2, 3]'] }, t: 'Appel <code>ajoute(L)</code> : le paramètre <code>l</code> reçoit une <b>nouvelle référence vers le même objet</b>. <code>L</code> et <code>l</code> désignent o1.' },
@@ -462,6 +481,7 @@ print(L)   # [1, 2, 3, 4]`,
 a = 5
 ajoute(a)
 print(a)   # 5`,
+    pred: { q: 'Avant de lancer : que vaudra a après <code>ajoute(a)</code> ?', o: ['5', '6'], a: 0, w: 'Un entier est immuable : x + 1 crée un nouvel objet, a désigne toujours l\'ancien.' },
     steps: [
       { line: 3, g: { a: 'o1' }, f: null, o: { o1: ['int', '5'] }, t: 'Le nom <code>a</code> pointe vers l\'entier 5 (objet o1).' },
       { line: 4, g: { a: 'o1' }, f: { x: 'o1' }, o: { o1: ['int', '5'] }, t: 'Appel <code>ajoute(a)</code> : <code>x</code> reçoit une référence vers le même objet.' },
@@ -474,6 +494,7 @@ print(a)   # 5`,
 texte = "bonjour"
 maj(texte)
 print(texte)   # bonjour`,
+    pred: { q: 'Avant de lancer : que vaudra texte après <code>maj(texte)</code> ?', o: ['"bonjour"', '"BONJOUR"'], a: 0, w: 'Les chaînes sont immuables : upper() renvoie une nouvelle chaîne, il ne modifie rien.' },
     steps: [
       { line: 3, g: { texte: 'o1' }, f: null, o: { o1: ['str', '"bonjour"'] }, t: '<code>texte</code> pointe vers la chaîne "bonjour" (objet o1).' },
       { line: 4, g: { texte: 'o1' }, f: { s: 'o1' }, o: { o1: ['str', '"bonjour"'] }, t: 'Appel <code>maj(texte)</code> : <code>s</code> désigne le même objet que <code>texte</code>.' },
@@ -486,6 +507,7 @@ print(texte)   # bonjour`,
 A = [1, 2]
 f(A)
 print(A)   # [1, 2]`,
+    pred: { q: 'Avant de lancer : que vaudra A après <code>f(A)</code> ?', o: ['[1, 2]', '[10, 20]'], a: 0, w: 'Réaffecter le nom local L ne modifie pas l\'objet que A désigne.' },
     steps: [
       { line: 3, g: { A: 'o1' }, f: null, o: { o1: ['list', '[1, 2]'] }, t: '<code>A</code> pointe vers la liste [1, 2] (objet o1).' },
       { line: 4, g: { A: 'o1' }, f: { L: 'o1' }, o: { o1: ['list', '[1, 2]'] }, t: 'Appel <code>f(A)</code> : le paramètre <code>L</code> désigne o1.' },
@@ -529,28 +551,38 @@ function codeBlock(code, on) {
 /*LOGIC-END*/
 
 /* ---------- aides d'interface ---------- */
-function stats(list) { return h('div', { class: 'gstats' }, list.map(k => h('div', { class: 'stat' }, h('span', null, k[0]), h('b', null, k[1])))); }
+function stats(list, id) { return h('div', { class: 'gstats', id: id || null }, list.map(k => h('div', { class: 'stat' }, h('span', null, k[0]), h('b', null, k[1])))); }
+function statsHtml(list, id) { return '<div class="gstats"' + (id ? ' id="' + id + '"' : '') + '>' + list.map(k => '<div class="stat"><span>' + k[0] + '</span><b>' + k[1] + '</b></div>').join('') + '</div>'; }
 function chipsRow(items, cur, cb, label) {
   return h('div', { class: 'chips', role: 'group', 'aria-label': label || '' }, items.map(it => h('button', { type: 'button', class: 'chip' + (cur === it[0] ? ' on' : ''), 'aria-pressed': cur === it[0] ? 'true' : 'false', onclick: () => cb(it[0]) }, it[1])));
 }
-function setMsg(sel, text, kind) { const m = $(sel); if (!m) return; m.textContent = text; m.className = 'verdict' + (kind ? ' ' + kind : ''); }
+/* remplace le contenu d'un conteneur par une rangée de pastilles à jour */
+function setChips(sel, items, cur, cb, label) { const el = $(sel); if (!el) return; el.innerHTML = ''; el.append(chipsRow(items, cur, cb, label)); }
+function barRow(label, frac, val, cls) { return '<div class="bar"><span class="lab">' + label + '</span><span class="track"><span class="fill ' + (cls || '') + '" style="display:block;width:' + clamp(frac * 100, 1.5, 100).toFixed(1) + '%"></span></span><span class="val">' + val + '</span></div>'; }
 
 /* ================= Atelier 1 : Mutabilité ================= */
-const W1 = { scen: 'liste', step: 0, type: 'list' };
-const LAB1 = { id: 'w1', title: 'Mutabilité', hint: 'Suivez pas à pas ce que deviennent les objets et les noms quand une fonction reçoit une liste, un entier ou une chaîne.',
-  intro: 'En Python, un nom est une <b>étiquette</b> collée sur un objet. Appeler une fonction crée de nouvelles étiquettes sur les mêmes objets. Modifier un objet <b>mutable</b> (liste) se voit à l\'extérieur, mais réaffecter une variable ne modifie jamais l\'objet d\'origine.' };
+const W1 = { scen: 'liste', step: 0, type: 'list', pred: {} };
+const LAB1 = { id: 'w1', title: 'Mutabilité', hint: 'Prédisez, puis suivez pas à pas ce que deviennent les objets et les noms quand une fonction reçoit une liste, un entier ou une chaîne.',
+  intro: 'En Python, un nom est une <b>étiquette</b> collée sur un objet. Appeler une fonction crée de nouvelles étiquettes sur les mêmes objets. Modifier un objet <b>mutable</b> (liste) se voit à l\'extérieur, mais réaffecter une variable ne modifie jamais l\'objet d\'origine. Pourquoi est-ce utile pour le hachage ? Parce qu\'une clé de dictionnaire doit garder le même hash toute sa vie : seuls les objets immuables sont admis.' };
 function mountW1(root) {
   root.innerHTML = '<h2>' + LAB1.title + '</h2><p>' + LAB1.intro + '</p>' +
     '<div class="opts"><div class="fld"><span>Scénario</span><div id="w1-scen"></div></div></div>' +
+    '<div class="pred" id="w1-pred"></div>' +
     '<div class="files" style="margin:8px 0"><button class="btn" id="w1-prev" type="button">◀ Précédent</button><button class="btn pri" id="w1-next" type="button">Suivant ▶</button><button class="btn" id="w1-reset" type="button">Départ</button></div>' +
     '<pre class="code" id="w1-code"></pre>' +
     '<div class="stagebox" id="w1-stage" style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff"></div>' +
     '<div class="verdict" id="w1-msg" aria-live="polite"></div>' +
-    '<h3>Mutable ou immuable ?</h3><p>Un objet est <b>mutable</b> si on peut changer sa valeur après sa création, sans nouvelle affectation.</p><div id="w1-types"></div><div id="w1-type-out"></div>';
+    '<h3>Mutable ou immuable ?</h3><p>Un objet est <b>mutable</b> si on peut changer sa valeur après sa création, sans nouvelle affectation. Cliquez sur un type pour voir ce qui se passe.</p><div id="w1-types"></div><div id="w1-type-out"></div>';
   const S = W1;
   const draw = () => {
     const sc = SCENARIOS[S.scen], st = sc.steps[S.step], prev = S.step > 0 ? sc.steps[S.step - 1] : null;
-    const sg = $('#w1-scen'); sg.innerHTML = ''; sg.append(chipsRow(Object.keys(SCENARIOS).map(k => [k, SCENARIOS[k].label]), S.scen, k => { S.scen = k; S.step = 0; draw(); }, 'Scénario'));
+    setChips('#w1-scen', Object.keys(SCENARIOS).map(k => [k, SCENARIOS[k].label]), S.scen, k => { S.scen = k; S.step = 0; draw(); }, 'Scénario');
+    // prédiction
+    const pb = $('#w1-pred'); pb.innerHTML = '';
+    const pr = sc.pred, ans = S.pred[S.scen];
+    pb.append(h('b', null, 'À vous de prédire'), h('p', { html: pr.q }));
+    pb.append(h('div', { class: 'chips' }, pr.o.map((o, i) => h('button', { type: 'button', class: 'chip' + (ans === i ? ' on' : ''), onclick: () => { S.pred[S.scen] = i; draw(); } }, o))));
+    if (ans !== undefined) pb.append(h('p', { class: 'verdict ' + (ans === pr.a ? 'yes' : 'warn'), html: (ans === pr.a ? '<b>Bonne prédiction.</b> ' : '<b>Pas tout à fait.</b> La réponse est ' + esc(pr.o[pr.a]) + '. ') + pr.w + ' Avancez pas à pas pour voir pourquoi.' }));
     $('#w1-code').innerHTML = codeBlock(sc.code, st.line);
     $('#w1-msg').innerHTML = '<b>Étape ' + (S.step + 1) + ' / ' + sc.steps.length + '.</b> ' + st.t;
     $('#w1-msg').className = 'verdict' + (S.step === sc.steps.length - 1 ? ' yes' : '');
@@ -563,21 +595,20 @@ function mountW1(root) {
     let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start"><div><b class="small">NOMS (étiquettes)</b>';
     names.forEach(nm => {
       const f = nm.fr === 'f';
-      html += '<div style="margin:6px 0;padding:6px 8px;border:1px solid ' + (f ? '#e08a00' : 'var(--line)') + ';background:' + (f ? '#fff3dc' : '#fff') + ';border-radius:6px;font-family:var(--font-mono);font-size:13px">' + esc(nm.n) + (f ? ' <span class="small">(local)</span>' : '') + '</div>';
+      html += '<div style="margin:6px 0;padding:6px 8px;border:1px solid ' + (f ? '#e08a00' : 'var(--line)') + ';background:' + (f ? '#fff3dc' : '#fff') + ';border-radius:6px;font-family:var(--font-mono);font-size:13px">' + esc(nm.n) + ' <span class="small">→ ' + nm.o + '</span>' + (f ? ' <span class="small">(local)</span>' : '') + '</div>';
     });
     html += '</div><div><b class="small">OBJETS (mémoire)</b>';
     ids.forEach(id => {
       const [t, v] = st.o[id], isNew = prev && !prev.o[id], mut = prev && prev.o[id] && prev.o[id][1] !== v;
       const refs = names.filter(n => n.o === id).length;
-      html += '<div style="margin:6px 0;padding:6px 8px;border:1px solid ' + (isNew ? 'var(--ok)' : mut ? 'var(--warn)' : 'var(--line)') + ';background:' + (isNew ? 'rgba(30,122,46,.12)' : mut ? 'rgba(154,91,0,.12)' : '#fff') + ';border-radius:6px;font-family:var(--font-mono);font-size:13px">' + esc(v) + ' <span class="small">' + t + ' · id ' + addr(id) + ' · ' + refs + ' nom' + (refs > 1 ? 's' : '') + '</span></div>';
+      html += '<div style="margin:6px 0;padding:6px 8px;border:1px solid ' + (isNew ? 'var(--ok)' : mut ? 'var(--warn)' : 'var(--line)') + ';background:' + (isNew ? 'rgba(30,122,46,.12)' : mut ? 'rgba(154,91,0,.12)' : '#fff') + ';border-radius:6px;font-family:var(--font-mono);font-size:13px"><b>' + id + '</b> ' + esc(v) + ' <span class="small">' + t + ' · id ' + addr(id) + ' · ' + refs + ' nom' + (refs > 1 ? 's' : '') + (isNew ? ' · nouveau' : mut ? ' · modifié' : '') + '</span></div>';
     });
     html += '</div></div>';
     $('#w1-stage').innerHTML = html;
     // tableau mutable/immuable
-    const tw = $('#w1-types'); tw.innerHTML = '';
-    tw.append(chipsRow(Object.keys(TYPES_MUT).map(t => [t, t]), S.type, t => { S.type = t; draw(); }, 'Type'));
+    setChips('#w1-types', Object.keys(TYPES_MUT).map(t => [t, t]), S.type, t => { S.type = t; draw(); }, 'Type');
     const T = TYPES_MUT[S.type];
-    $('#w1-type-out').innerHTML = '<p>' + (T.m ? '<span class="verdict yes" style="display:inline-block;padding:2px 8px">mutable</span>' : '<span class="verdict no" style="display:inline-block;padding:2px 8px">immuable</span>') + '</p>' + codeBlock(T.ex) + '<p class="small">' + T.r + '</p>';
+    $('#w1-type-out').innerHTML = '<p>' + (T.m ? '<span class="verdict yes" style="display:inline-block;padding:2px 8px">mutable : ne peut pas être clé</span>' : '<span class="verdict no" style="display:inline-block;padding:2px 8px">immuable : peut être clé</span>') + '</p>' + codeBlock(T.ex) + '<p class="small">' + T.r + '</p>';
     $('#w1-prev').disabled = S.step === 0; $('#w1-next').disabled = S.step === sc.steps.length - 1;
   };
   $('#w1-prev').addEventListener('click', () => { if (S.step > 0) { S.step--; draw(); } });
@@ -585,15 +616,19 @@ function mountW1(root) {
   $('#w1-reset').addEventListener('click', () => { S.step = 0; draw(); });
   draw();
 }
-WORKSHOPS.push({ id: 'w1', title: LAB1.title, hint: LAB1.hint, mount: mountW1, leave: () => {}, reset: () => { Object.assign(W1, { scen: 'liste', step: 0, type: 'list' }); } });
+WORKSHOPS.push({ id: 'w1', title: LAB1.title, hint: LAB1.hint, mount: mountW1, leave: () => {}, reset: () => { Object.assign(W1, { scen: 'liste', step: 0, type: 'list', pred: {} }); } });
 
 /* ================= Atelier 2 : Dictionnaire ================= */
-const W2 = { preset: 'mdp', map: new Map(), pre: 'mdp', last: null, con: [], key: '"M. Catry"', val: '"j\'adore les maths"' };
+const W2 = { pre: 'mdp', map: new Map(), last: null, con: [], key: '"bruno"', val: '"Xr8!mQ2#vL"', L: undefined, salt: 0n };
 function mountW2(root) {
-  root.innerHTML = '<h2>Le dictionnaire</h2><p>Un dictionnaire associe à chaque <b>clé</b> une <b>valeur</b>. Opérations : ajouter, supprimer une association, obtenir la valeur d\'une clé.</p>' +
+  if (!W2.salt) W2.salt = randSalt();
+  root.innerHTML = '<h2>Le dictionnaire</h2><p>Un dictionnaire associe à chaque <b>clé</b> une <b>valeur</b>. Opérations : ajouter, supprimer une association, obtenir la valeur d\'une clé. Choisissez un exemple, saisissez une clé k et une valeur v, puis cliquez sur une opération : la console affiche ce que Python répondrait.</p>' +
+    '<div class="analogy"><b>Scénario « comptes piratés ».</b> Le site stocke <code>d = {identifiant: mot de passe}</code>. Alice, Bruno et Chloé avaient choisi un mot de passe beaucoup trop simple : leurs comptes ont été piratés. Chacun doit <b>changer son mot de passe</b> : c\'est un <code>d[k] = v</code> sur une clé déjà présente (la valeur est remplacée). Vérifiez ensuite avec <code>d[k]</code>, ou supprimez un compte avec <code>del d[k]</code>.</div>' +
+    '<p class="small">Attention, un vrai site ne stocke jamais les mots de passe en clair : il stocke leur <b>hash</b> (voir l\'atelier « Fonction hash »). Ici, on garde le texte clair uniquement pour manipuler le dictionnaire.</p>' +
     '<div class="opts"><div class="fld"><span>Exemple</span><div id="w2-pre"></div></div></div>' +
     '<div class="fld"><span>Contenu (une association par ligne : clé : valeur)</span><textarea id="w2-text" rows="5" class="mono" spellcheck="false"></textarea></div>' +
-    '<div class="opts"><label class="fld"><span>Clé k</span><input type="text" id="w2-k" class="mono" autocomplete="off"></label><label class="fld"><span>Valeur v</span><input type="text" id="w2-v" class="mono" autocomplete="off"></label></div>' +
+    '<div class="opts"><label class="fld"><span>Clé k</span><input type="text" id="w2-k" class="mono wide" autocomplete="off" spellcheck="false"></label><label class="fld"><span>Valeur v</span><input type="text" id="w2-v" class="mono wide" autocomplete="off" spellcheck="false"></label></div>' +
+    '<p class="verdict" id="w2-hash" aria-live="polite"></p>' +
     '<div class="files" id="w2-ops" style="margin:6px 0"></div>' +
     '<div class="stagebox" id="w2-vis" style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff"></div>' +
     '<h3>Console</h3><pre class="code" id="w2-con" style="min-height:90px"></pre><div class="files"><button class="btn sm" id="w2-clear" type="button">Effacer</button></div>' +
@@ -621,23 +656,39 @@ function mountW2(root) {
   const items = () => Array.from(S.map.values());
   const reprDict = () => '{' + items().map(e => pyRepr(e.ki) + ': ' + e.v).join(', ') + '}';
   const renderCon = () => {
-    $('#w2-con').innerHTML = S.con.length ? S.con.map(c => '<span style="display:block;padding:0 8px;color:var(--muted)">&gt;&gt;&gt; ' + esc(c.cmd) + '</span><span style="display:block;padding:0 8px;color:' + (c.err ? 'var(--bad)' : 'var(--fg)') + '">' + esc(c.out) + '</span>').join('') : '<span style="padding:0 8px;color:var(--muted)">Choisis une opération.</span>';
+    $('#w2-con').innerHTML = S.con.length ? S.con.map(c => '<span style="display:block;padding:0 8px;color:var(--muted)">&gt;&gt;&gt; ' + esc(c.cmd) + '</span><span style="display:block;padding:0 8px;color:' + (c.err ? 'var(--bad)' : 'var(--fg)') + '">' + esc(c.out) + '</span>').join('') : '<span style="padding:0 8px;color:var(--muted)">Choisissez une opération.</span>';
   };
   const log = (cmd, out, err) => { S.con.push({ cmd, out, err }); if (S.con.length > 14) S.con.shift(); renderCon(); };
   const getK = () => parseKey($('#w2-k').value), getV = () => $('#w2-v').value.trim();
+  const hashLine = () => {
+    const ki = getK(), el = $('#w2-hash');
+    if (!ki) { el.className = 'verdict warn'; el.textContent = 'Saisissez une clé k (entier, flottant, ou chaîne entre guillemets).'; return; }
+    const u = unhashable(ki.label);
+    if (u) { el.className = 'verdict no'; el.innerHTML = '<b>TypeError : unhashable type : \'' + u + '\'</b>. Un objet mutable ne peut pas être une clé.'; return; }
+    const hv = hashOf(ki, S.salt);
+    el.className = 'verdict';
+    el.innerHTML = 'En coulisses, Python calcule <code>hash(' + esc(ki.label) + ') = ' + hv + '</code>. Dans un tableau de 8 cases : ' + hv + ' mod 8 = <b>case ' + bmod(hv, 8) + '</b>. <button class="btn sm" id="w2-go5" type="button">Voir la table de hachage</button>';
+    $('#w2-go5').addEventListener('click', () => gotoWs('w5'));
+  };
+  const WEAK = ['123456', '123456789', 'azerty', 'password', 'motdepasse', 'qwerty', '000000', 'admin'];
+  const isWeak = v => { const t = String(v).trim().replace(/^["']|["']$/g, ''); return t.length < 8 || WEAK.includes(t.toLowerCase()); };
   const OPS = [['get', 'd[k]'], ['set', 'd[k] = v'], ['in', 'k in d'], ['notin', 'k not in d'], ['getd', 'd.get(k, 0)'], ['del', 'del d[k]'], ['len', 'len(d)'], ['keys', 'd.keys()'], ['values', 'd.values()'], ['items', 'd.items()']];
   $('#w2-ops').innerHTML = OPS.map(([id, l]) => '<button class="btn' + (id === 'set' ? ' pri' : '') + ' sm" type="button" data-op="' + id + '">' + esc(l) + '</button>').join('');
+  $('#w2-k').value = S.key; $('#w2-v').value = S.val;
+  $('#w2-k').addEventListener('input', () => { S.key = $('#w2-k').value; hashLine(); });
+  $('#w2-v').addEventListener('input', () => { S.val = $('#w2-v').value; });
   function doOp(op) {
     const ki = getK(), need = !['len', 'keys', 'values', 'items'].includes(op);
-    if (need && !ki) { log('…', 'Saisis une clé k.', true); return; }
+    if (need && !ki) { log('…', 'Saisissez une clé k.', true); return; }
     const key = ki ? (ki.type === 'str' ? '"' + ki.s + '"' : ki.label) : '';
     const e = ki ? S.map.get(ki.id) : null;
     S.last = ki && need ? ki.id : null;
     if (op === 'get') { e ? log('d[' + key + ']', e.v) : log('d[' + key + ']', 'KeyError: ' + pyRepr(ki), true); }
     else if (op === 'set') {
       const v = getV() || 'None';
-      const u = unhashable(ki.label); if (u) log('d[' + key + '] = ' + v, 'TypeError: unhashable type: \'' + u + '\'', true);
-      else { S.map.set(ki.id, { ki: e ? e.ki : ki, v }); log('d[' + key + '] = ' + v, e ? '(valeur modifiée)' : '(clé ajoutée)'); syncText(); }
+      const u = unhashable(ki.label);
+      if (u) log('d[' + key + '] = ' + v, 'TypeError: unhashable type: \'' + u + '\'', true);
+      else { S.map.set(ki.id, { ki: e ? e.ki : ki, v }); log('d[' + key + '] = ' + v, (e ? '(valeur modifiée : une clé n\'a qu\'une valeur)' : '(clé ajoutée)') + (S.pre === 'mdp' && isWeak(v) ? ' ATTENTION : mot de passe trop simple, il sera piraté à son tour (8 caractères minimum, ni 123456 ni azerty).' : ''), S.pre === 'mdp' && isWeak(v)); syncText(); }
     }
     else if (op === 'in') log(key + ' in d', e ? 'True' : 'False');
     else if (op === 'notin') log(key + ' not in d', e ? 'False' : 'True');
@@ -652,8 +703,7 @@ function mountW2(root) {
   root.querySelectorAll('[data-op]').forEach(b => b.addEventListener('click', () => doOp(b.dataset.op)));
   $('#w2-clear').addEventListener('click', () => { S.con = []; renderCon(); });
   const syncText = () => { $('#w2-text').value = items().map(e => (e.ki.type === 'str' ? '"' + e.ki.s + '"' : e.ki.label) + ' : ' + e.v).join('\n'); };
-  const sg = $('#w2-pre');
-  sg.append(chipsRow(Object.keys(PRESETS).map(k => [k, PRESETS[k].name]), S.pre, k => { S.pre = k; $('#w2-text').value = PRESETS[k].text; fromText(); }, 'Exemple'));
+  const drawPre = () => setChips('#w2-pre', Object.keys(PRESETS).filter(k => !k.startsWith('graphe')).map(k => [k, PRESETS[k].name]), S.pre, k => { S.pre = k; $('#w2-text').value = PRESETS[k].text; fromText(); drawPre(); }, 'Exemple');
   function fromText() { const r = parseDict($('#w2-text').value); S.map = r.m; S.last = null; renderAll(); }
   $('#w2-text').addEventListener('input', fromText);
   function renderAll() {
@@ -661,19 +711,16 @@ function mountW2(root) {
     let html = '<div class="files" style="justify-content:space-between"><b class="small">len(d) = ' + it.length + '</b><span class="small">type(d) = dict</span></div>';
     html += it.length ? '<div class="grid2">' + it.map(e => '<div class="bucket' + (S.last === e.ki.id ? '' : ' empty') + '" style="background:' + (S.last === e.ki.id ? 'rgba(30,122,46,.1)' : '#fff') + '"><div class="bi"><span class="tag" style="font-size:10px;padding:0 4px;border-radius:3px;background:#e6effc;color:#1f3fa0">' + e.ki.type + '</span> ' + esc(pyRepr(e.ki)) + '</div><span class="pkt' + (S.last === e.ki.id ? ' hit' : '') + '">' + esc(e.v || 'None') + '</span></div>').join('') + '</div>' : '<p class="small">Dictionnaire vide : <code>{}</code></p>';
     html += '<p class="mono small">d = ' + esc(reprDict()) + '</p>';
-    // exercices
     let ex = '';
-    // inverse
     const inv = new Map(), dups = [], bad = [];
     it.forEach(e => { const u = unhashable(e.v); if (u) { bad.push(e.v + ' (type ' + u + ')'); return; } const ki = parseKey(e.v); if (!ki) return; if (inv.has(ki.id)) dups.push(e.v); inv.set(ki.id, { ki, v: pyRepr(e.ki) }); });
-    ex += '<h4>Exercice : inverse(d)</h4><p class="small">On veut <code>d[k] == v ⇔ d2[v] == k</code>, en supposant que d ne contient pas deux fois la même valeur.</p>' +
+    ex += '<h4>Exercice : inverse(d)</h4><p class="small">On veut <code>d[k] == v ⇔ d2[v] == k</code>, en supposant que d ne contient pas deux fois la même valeur. Essayez l\'exemple « notes » : Alice et Alice2 ont la même note.</p>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="opts"><div>' + codeBlock('def inverse(d):\n    d2 = {}                 # nouveau dictionnaire\n    for k in d:             # O(n)\n        v = d[k]            # O(1)\n        d2[v] = k           # O(1)\n    return d2') + '<p class="small">Version élégante :</p>' + codeBlock('def inverse(d):\n    return {v: k for k, v in d.items()}') + '</div><div><b class="small">d2 = inverse(d)</b>' +
       (inv.size ? '<div class="dwrap"><table class="dt"><thead><tr><th>clé de d2 (= v)</th><th>valeur (= k)</th></tr></thead><tbody>' + Array.from(inv.values()).map(e => '<tr><td><code>' + esc(e.ki.label) + '</code></td><td><code>' + esc(e.v) + '</code></td></tr>').join('') + '</tbody></table></div>' : '<p class="small">Rien à afficher.</p>') +
       (dups.length ? '<p class="verdict warn"><b>Valeur en double :</b> ' + dups.map(esc).join(', ') + '. Une seule association est conservée, la dernière.</p>' : '') +
       (bad.length ? '<p class="verdict no"><b>TypeError : unhashable.</b> ' + bad.map(esc).join(', ') + ' ne peut pas servir de clé.</p>' : '') + '</div></div>';
-    // frequent
     const L = S.L === undefined ? '3 1 3 2 1 3 4 1 3' : S.L;
-    ex += '<h4>Exercice : frequent(L) en O(n)</h4><div class="fld"><span>L =</span><input type="text" id="w2-L" class="mono" value="' + esc(L) + '" autocomplete="off"></div><div id="w2-freq"></div>' +
+    ex += '<h4>Exercice : frequent(L) en O(n)</h4><p class="small">Modifiez la liste : le tableau montre le dictionnaire des occurrences construit en un seul parcours.</p><div class="fld"><span>L =</span><input type="text" id="w2-L" class="mono" style="width:100%" value="' + esc(L) + '" autocomplete="off"></div><div id="w2-freq"></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="opts"><div>' + codeBlock('def frequent(L):\n    if not L:\n        return None\n    occurrences = {}\n    for element in L:\n        occurrences[element] = occurrences.get(element, 0) + 1\n    return max(occurrences, key=occurrences.get)') + '</div><div>' + codeBlock('def frequent(L):\n    if not L:\n        return None\n    occurrences = {}\n    for element in L:\n        if element in occurrences:\n            occurrences[element] += 1\n        else:\n            occurrences[element] = 1\n    plus_frequent = L[0]\n    max_occ = 0\n    for element, compte in occurrences.items():\n        if compte > max_occ:\n            max_occ = compte\n            plus_frequent = element\n    return plus_frequent') + '</div></div>';
     $('#w2-vis').innerHTML = html;
     $('#w2-extra').innerHTML = ex;
@@ -689,11 +736,11 @@ function mountW2(root) {
       inp.addEventListener('input', upd); upd();
     }
   }
-  $('#w2-text').value = PRESETS[S.pre].text; fromText(); renderCon();
-  log('d["M. Chomette"]', "'artif'");
+  $('#w2-text').value = PRESETS[S.pre].text; fromText(); renderCon(); drawPre(); hashLine();
+  if (!S.con.length) log('d["alice"]', "'123456'");
 }
 WORKSHOPS.push({ id: 'w2', title: 'Dictionnaire', hint: 'Créez un dictionnaire, testez les opérations d[k], d[k] = v, k in d, del d[k], et exercez-vous sur inverse(d) et frequent(L).',
-  mount: mountW2, reset: () => { W2.preset = 'mdp'; W2.map = new Map(); W2.con = []; W2.last = null; W2.L = undefined; } });
+  mount: mountW2, reset: () => { Object.assign(W2, { pre: 'mdp', map: new Map(), con: [], last: null, L: undefined, key: '"bruno"', val: '"Xr8!mQ2#vL"' }); } });
 
 /* ================= Atelier 3 : Applications ================= */
 const W3 = { mode: 'pond', text: PRESETS.graphe_pond.text, u: '0', w: '2', x: '1' };
@@ -702,29 +749,26 @@ function mountW3(root) {
     '<h3>globals et locals</h3><p>Python conserve en mémoire deux dictionnaires de variables : <code>globals()</code> et <code>locals()</code>.</p>' +
     codeBlock('a = 10\ndef f(x):\n    y = 2\n    print(locals())\nf(1)   # affiche {\'x\': 1, \'y\': 2}') +
     '<div class="opts"><label class="fld"><span>Argument de f</span><input type="text" id="w3-x" class="mono" style="width:80px"></label></div><p class="verdict" id="w3-loc"></p>' +
-    '<h3>Représenter un graphe</h3><div class="opts"><div class="fld"><span>Graphe</span><div id="w3-pre"></div></div></div>' +
+    '<h3>Représenter un graphe</h3><p>Cliquez sur un sommet du dessin pour choisir u, ou modifiez le texte pour changer le graphe.</p><div class="opts"><div class="fld"><span>Graphe</span><div id="w3-pre"></div></div></div>' +
     '<div class="fld"><span>G = {sommet: [voisins] ou {voisin: poids}}</span><textarea id="w3-text" rows="7" class="mono" spellcheck="false"></textarea></div>' +
     '<div class="opts"><label class="fld"><span>u</span><input type="text" id="w3-u" class="mono" style="width:70px"></label><label class="fld"><span>v</span><input type="text" id="w3-w" class="mono" style="width:70px"></label></div>' +
     '<p class="verdict" id="w3-q"></p>' +
     '<div class="stagebox" id="w3-graph" style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff"></div><p class="mono small" id="w3-repr"></p>';
   const S = W3;
   $('#w3-x').value = S.x;
-  const updLoc = () => { const xv = $('#w3-x').value.trim() || 'None'; $('#w3-loc').innerHTML = '<b>locals()</b> dans f : <code>{\'x\': ' + esc(xv) + ', \'y\': 2}</code><br><b>globals()</b> : <code>{\'a\': 10, \'f\': &lt;function f&gt;, …}</code><br>Une variable locale n\'existe que dans le bloc de la fonction.'; };
+  const updLoc = () => { S.x = $('#w3-x').value; const xv = S.x.trim() || 'None'; $('#w3-loc').innerHTML = '<b>locals()</b> dans f : <code>{\'x\': ' + esc(xv) + ', \'y\': 2}</code><br><b>globals()</b> : <code>{\'a\': 10, \'f\': &lt;function f&gt;, …}</code><br>Une variable locale n\'existe que dans le bloc de la fonction.'; };
   $('#w3-x').addEventListener('input', updLoc); updLoc();
 
   function render() {
-    $('#w3-pre').innerHTML = '';
-    $('#w3-pre').append(chipsRow([['simple', 'Graphe non pondéré'], ['pond', 'Graphe pondéré']], S.mode, k => {
+    setChips('#w3-pre', [['simple', 'Graphe du cours'], ['pond', 'Graphe pondéré']], S.mode, k => {
       S.mode = k;
       S.text = PRESETS[k === 'pond' ? 'graphe_pond' : 'graphe'].text;
       $('#w3-text').value = S.text;
       render();
-    }, 'Graphe'));
-
+    }, 'Graphe');
     const r = parseGraph($('#w3-text').value);
     const nodes = Array.from(r.g.keys());
     for (const nb of r.g.values()) for (const k of nb.keys()) if (!r.g.has(k) && !nodes.includes(k)) nodes.push(k);
-    // positions : cercle
     const pos = {};
     nodes.forEach((n, i) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / Math.max(nodes.length, 1); pos[n] = [300 + 190 * Math.cos(ang), 215 + 150 * Math.sin(ang)]; });
     let s = '<svg viewBox="0 0 600 430" style="width:100%;max-width:640px;height:auto">';
@@ -752,13 +796,12 @@ function mountW3(root) {
     s += '</svg>';
     $('#w3-graph').innerHTML = s;
     root.querySelectorAll('#w3-graph [data-n]').forEach(g => g.addEventListener('click', () => { S.u = g.dataset.n; $('#w3-u').value = S.u; render(); }));
-    const und = edges.every(([a, b]) => has(b, a));
     $('#w3-repr').textContent = 'G = {' + Array.from(r.g).map(([v, nb]) => v + ': ' + (nb.size && Array.from(nb.values())[0] !== null ? '{' + Array.from(nb).map(([k, wt]) => k + ': ' + wt).join(', ') + '}' : '[' + Array.from(nb.keys()).join(', ') + ']')).join(', ') + '}';
     query(r);
   }
   function query(r) {
     const nb = r.g.get(S.u), el = $('#w3-q');
-    if (!nb) { el.className = 'verdict warn'; el.innerHTML = 'Le sommet <code>' + esc(S.u) + '</code> n\'est pas une clé de G.'; return; }
+    if (!nb) { el.className = 'verdict warn'; el.innerHTML = 'Le sommet <code>' + esc(S.u) + '</code> n\'est pas une clé de G : <code>G[' + esc(S.u) + ']</code> lèverait une KeyError.'; return; }
     const wts = Array.from(nb.values())[0] !== undefined && Array.from(nb.values())[0] !== null;
     let html = '<code>G[' + esc(S.u) + ']</code> = <b>' + esc(wts ? '{' + Array.from(nb).map(([k, x]) => k + ': ' + x).join(', ') + '}' : '[' + Array.from(nb.keys()).join(', ') + ']') + '</b> (degré ' + nb.size + '), accès en O(1).';
     if (nb.has(S.w)) html += '<br><code>' + esc(S.w) + ' in G[' + esc(S.u) + ']</code> → True' + (wts ? ', poids <code>G[' + esc(S.u) + '][' + esc(S.w) + ']</code> = <b>' + nb.get(S.w) + '</b>' : '') + '.';
@@ -766,7 +809,7 @@ function mountW3(root) {
     el.className = 'verdict'; el.innerHTML = html;
   }
   $('#w3-text').value = S.text;
-  $('#w3-text').addEventListener('input', render);
+  $('#w3-text').addEventListener('input', () => { S.text = $('#w3-text').value; render(); });
   $('#w3-u').addEventListener('input', () => { S.u = $('#w3-u').value.trim(); render(); });
   $('#w3-w').addEventListener('input', () => { S.w = $('#w3-w').value.trim(); render(); });
   $('#w3-u').value = S.u; $('#w3-w').value = S.w;
@@ -776,66 +819,67 @@ WORKSHOPS.push({ id: 'w3', title: 'Applications', hint: 'globals() et locals() s
   mount: mountW3, reset: () => { W3.mode = 'pond'; W3.text = PRESETS.graphe_pond.text; W3.u = '0'; W3.w = '2'; W3.x = '1'; } });
 
 /* ================= Atelier 4 : Exploitation ================= */
-const W4 = { N: 424579, word: 'obnubilé', steps: [], k: 0 };
+const W4 = { N: 424579, word: 'obnubilé', steps: [], k: 0, cmps: 0 };
 function mountW4(root) {
-  root.innerHTML = '<h2>Exploitation : chercher dans un dictionnaire</h2><p>Pour savoir si un mot est bien orthographié, on cherche s\'il appartient à la liste des mots. La liste du cours (Hunspell français) contient <b>424 579 mots</b> : « obnubilé » y est, « omnubilé » non.</p>' +
+  root.innerHTML = '<h2>Exploitation : chercher dans un dictionnaire</h2><p>Pour savoir si un mot est bien orthographié, on cherche s\'il appartient à la liste des mots. La liste du cours (Hunspell français) contient <b>424 579 mots</b> : « obnubilé » y est, « omnubilé » non. Ici, on s\'entraîne sur un extrait de 48 mots triés.</p>' +
     '<div class="opts"><label class="fld"><span>N (nombre de mots)</span><input type="text" id="w4-N" class="mono" style="width:120px" autocomplete="off"></label><button class="btn" id="w4-424" type="button">424 579</button><button class="btn" id="w4-160" type="button">160 000 (Swann)</button></div>' +
-    '<div class="fld"><span>Mot recherché</span><input type="text" id="w4-word" class="mono" style="max-width:260px" value="obnubilé" autocomplete="off" spellcheck="false"></div>' +
+    '<div class="fld"><span>Mot recherché (essayez « obnubilé », « omnubilé », « zèbre »)</span><input type="text" id="w4-word" class="mono wide" value="obnubilé" autocomplete="off" spellcheck="false"></div>' +
     '<div class="files" style="margin:6px 0"><button class="btn pri" id="w4-go" type="button">Chercher</button><button class="btn" id="w4-step" type="button">Pas suivant ▶</button><button class="btn" id="w4-all" type="button">Tout exécuter</button></div>' +
     '<div id="w4-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin:8px 0"></div>' +
-    '<pre class="code" id="w4-code"></pre><div class="verdict" id="w4-msg" aria-live="polite"></div>' +
-    '<h3>Comparaison des coûts</h3>' + stats([['N', ''], ['⌈log₂ N⌉', ''], ['Séquentielle', 'N comparaisons'], ['Dichotomie', '⌈log₂ N⌉'], ['Hachage', '≈ 1']]) +
+    '<pre class="code" id="w4-code"></pre><div class="verdict" id="w4-msg" aria-live="polite"></div><div id="w4-bars"></div>' +
+    '<h3>Comparaison des coûts</h3>' + statsHtml([['N', ''], ['⌈log₂ N⌉', ''], ['Séquentielle', 'N comparaisons'], ['Dichotomie', '⌈log₂ N⌉'], ['Hachage', '≈ 1']], 'w4-stats') +
     '<div id="w4-chart-wrap"><h3>Comparaisons en fonction de N (échelle log-log)</h3><svg id="w4-chart" viewBox="0 0 600 260" style="width:100%;max-width:640px;height:auto"></svg></div>' +
     '<h3>Temps mesurés dans le cours (échelle logarithmique)</h3><div id="w4-times"></div><p class="small">Analyser « Du côté de chez Swann » (160 000 mots) : <b>15 ms</b> avec un dict, <b>8 min</b> avec la recherche linéaire.</p>';
   const S = W4;
   const renderN = () => {
     $('#w4-N').value = fmtN(S.N);
     const k = Math.ceil(Math.log2(S.N));
-    const g = $('#w4-chart-wrap .gstats');
-    if (g) { const bs = g.querySelectorAll('.stat b'); if (bs.length >= 2) { bs[0].textContent = fmtN(S.N); bs[1].textContent = String(k); } }
+    const bs = $('#w4-stats').querySelectorAll('.stat b');
+    bs[0].textContent = fmtN(S.N); bs[1].textContent = String(k); bs[2].textContent = fmtN(S.N) + ' comparaisons'; bs[3].textContent = k + ' comparaisons';
     const lin = [], dic = [], hs = [];
     for (let e = 1; e <= 7; e += 0.1) { const n = Math.pow(10, e); lin.push([n, n]); dic.push([n, Math.ceil(Math.log2(n))]); hs.push([n, 1]); }
     drawLogChart($('#w4-chart'), { series: [{ name: 'séquentielle O(N)', color: '#d93a2b', pts: lin }, { name: 'dichotomie O(log N)', color: '#e08a00', pts: dic }, { name: 'hachage O(1)', color: '#2e8b57', pts: hs }], marks: [{ x: S.N, y: S.N, color: '#d93a2b' }, { x: S.N, y: k, color: '#e08a00' }, { x: S.N, y: 1, color: '#2e8b57', label: 'N = ' + fmtN(S.N) }] });
   };
-  // dessin log-log simple
   function drawLogChart(svg, o) {
     const W = 600, H = 260, L = 52, R = 12, T = 16, B = 36;
     const xmin = 10, xmax = 1e7, ymin = 1, ymax = 1e7;
     const X = x => L + (Math.log10(x) - Math.log10(xmin)) / (Math.log10(xmax) - Math.log10(xmin)) * (W - L - R);
     const Y = y => H - B - (Math.log10(y) - Math.log10(ymin)) / (Math.log10(ymax) - Math.log10(ymin)) * (H - B - T);
+    const sup = '⁰¹²³⁴⁵⁶⁷';
     let s = '';
     for (let e = 1; e <= 7; e++) {
       const x = X(Math.pow(10, e)), y = Y(Math.pow(10, e));
-      s += '<line x1="' + x + '" y1="' + T + '" x2="' + x + '" y2="' + (H - B) + '" stroke="#f0f0f4"/><text x="' + x + '" y="' + (H - B + 14) + '" text-anchor="middle" font-size="10.5" fill="#6a6a78">10' + e + '</text>';
-      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#e8e8ee"/><text x="' + (L - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10.5" fill="#6a6a78">10' + e + '</text>';
+      s += '<line x1="' + x + '" y1="' + T + '" x2="' + x + '" y2="' + (H - B) + '" stroke="#f0f0f4"/><text x="' + x + '" y="' + (H - B + 14) + '" text-anchor="middle" font-size="10.5" fill="#6a6a78">10' + sup[e] + '</text>';
+      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#e8e8ee"/><text x="' + (L - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10.5" fill="#6a6a78">10' + sup[e] + '</text>';
     }
     s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#55555f"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#55555f"/>';
+    s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11.5" fill="#1f1f28">N (nombre de mots)</text>';
     o.series.forEach(se => {
       const pts = se.pts.filter(p => p[1] >= ymin && p[1] <= ymax);
       if (!pts.length) return;
       s += '<polyline fill="none" stroke="' + se.color + '" stroke-width="2" points="' + pts.map(p => X(clamp(p[0], xmin, xmax)).toFixed(1) + ',' + Y(clamp(p[1], ymin, ymax)).toFixed(1)).join(' ') + '"/>';
     });
-    o.marks.forEach(m => { s += '<circle cx="' + X(m.x) + '" cy="' + Y(m.y) + '" r="4.5" fill="' + m.color + '" stroke="#fff" stroke-width="1.5"/>' + (m.label ? '<text x="' + X(m.x) + '" y="' + (Y(m.y) - 9) + '" text-anchor="end" font-size="11" fill="#1f1f28">' + m.label + '</text>' : ''); });
+    o.marks.forEach(m => { s += '<circle cx="' + X(clamp(m.x, xmin, xmax)) + '" cy="' + Y(clamp(m.y, ymin, ymax)) + '" r="4.5" fill="' + m.color + '" stroke="#fff" stroke-width="1.5"/>' + (m.label ? '<text x="' + X(clamp(m.x, xmin, xmax)) + '" y="' + (Y(m.y) - 9) + '" text-anchor="end" font-size="11" fill="#1f1f28">' + m.label + '</text>' : ''); });
     o.series.forEach((se, i) => { const x = L + 10, y = T + 10 + i * 15; s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 16) + '" y2="' + y + '" stroke="' + se.color + '" stroke-width="2"/><text x="' + (x + 22) + '" y="' + (y + 3.5) + '" font-size="11" fill="#1f1f28">' + se.name + '</text>'; });
     svg.innerHTML = s;
   }
-  // plan
   function plan() {
-    S.word = $('#w4-word').value.trim();
-    const r = planSearch(S.word);
-    S.steps = r.steps; S.k = 0; renderSearch();
+    const r = planSearch($('#w4-word').value);
+    S.word = r.word; S.cmps = r.cmps; S.steps = r.steps; S.k = 0; renderSearch();
   }
   function renderSearch() {
     const st = S.steps[S.k] || S.steps[0];
     $('#w4-list').innerHTML = MOTS.map((m, i) => {
       const inz = i >= st.lo && i <= st.hi && !st.done;
       const isMid = st.mid === i, isF = st.done && st.found && MOTS[i] === S.word;
-      const bg = isF ? 'rgba(30,122,46,.18)' : isMid ? 'rgba(154,91,0,.15)' : inz || (!st.done && S.k === 0) ? 'var(--accent-soft)' : '#ececf1';
-      const bd = isF ? 'var(--ok)' : isMid ? 'var(--warn)' : inz || (!st.done && S.k === 0) ? 'var(--accent)' : '#d4d4dc';
-      return '<div style="border:1.5px solid ' + bd + ';background:' + bg + ';border-radius:3px;padding:3px 6px;font-size:13px;' + (inz || isMid || isF || (!st.done && S.k === 0) ? '' : 'color:#9a9aa8;') + '"><span style="font-size:10px;color:var(--muted)">' + i + '</span> ' + esc(m) + '</div>';
+      const bg = isF ? 'rgba(30,122,46,.18)' : isMid ? 'rgba(154,91,0,.15)' : inz ? 'var(--accent-soft)' : '#ececf1';
+      const bd = isF ? 'var(--ok)' : isMid ? 'var(--warn)' : inz ? 'var(--accent)' : '#d4d4dc';
+      return '<div style="border:1.5px solid ' + bd + ';background:' + bg + ';border-radius:3px;padding:3px 6px;font-size:13px;' + (inz || isMid || isF ? '' : 'color:#9a9aa8;') + '"><span style="font-size:10px;color:var(--muted)">' + i + '</span> ' + esc(m) + '</div>';
     }).join('');
+    const idx = MOTS.indexOf(S.word), lin = idx >= 0 ? idx + 1 : MOTS.length;
     $('#w4-msg').className = 'verdict ' + (st.done ? (st.found ? 'yes' : 'warn') : '');
-    $('#w4-msg').innerHTML = '<b>Étape ' + S.k + ' / ' + (S.steps.length - 1) + '.</b> ' + st.t + '<br><span class="small">Séquentielle : ' + (MOTS.includes(S.word) ? (MOTS.indexOf(S.word) + 1) : MOTS.length) + ' comparaisons sur cet extrait.</span>';
+    $('#w4-msg').innerHTML = '<b>Étape ' + S.k + ' / ' + (S.steps.length - 1) + '.</b> ' + st.t;
+    $('#w4-bars').innerHTML = '<p class="small" style="margin:8px 0 4px">Comparaisons pour « ' + esc(S.word) + ' » sur cet extrait de ' + MOTS.length + ' mots :</p>' + barRow('Séquentielle', lin / MOTS.length, lin, 'bad') + barRow('Dichotomie', S.cmps / MOTS.length, S.cmps, 'warn') + barRow('Hachage', 1 / MOTS.length, '1', 'ok');
     $('#w4-step').disabled = S.k >= S.steps.length - 1;
     $('#w4-code').innerHTML = codeBlock('def recherche_dicho(mot, liste):\n    debut = 0\n    fin = len(liste) - 1\n    while debut <= fin:\n        milieu = (debut + fin) // 2\n        if liste[milieu] == mot:\n            return True\n        elif liste[milieu] < mot:\n            debut = milieu + 1\n        else:\n            fin = milieu - 1\n    return False', st.mid === null ? (st.done ? (st.found ? 7 : 12) : 3) : st.res === 'eq' ? 6 : st.res === 'lt' ? 8 : 10);
   }
@@ -845,77 +889,80 @@ function mountW4(root) {
   $('#w4-all').addEventListener('click', () => { S.k = S.steps.length - 1; renderSearch(); });
   $('#w4-424').addEventListener('click', () => { S.N = 424579; renderN(); });
   $('#w4-160').addEventListener('click', () => { S.N = 160000; renderN(); });
-  $('#w4-N').addEventListener('input', () => { const v = parseInt($('#w4-N').value.replace(/\s| /g, ''), 10); if (isFinite(v) && v >= 2) { S.N = v; renderN(); } });
-  $('#w4-times').innerHTML = '<div class="dwrap"><table class="dt">' + [['Liste, force brute', '3 ms'], ['Dichotomie écrite à la main', '3 µs'], ['bisect_left (bibliothèque)', '0,5 µs'], ['dict de Python', '27 à 34 ns']].map(m => '<tr><td style="width:50%">' + m[0] + '</td><td class="m">' + m[1] + '</td><td><div style="height:14px;border-radius:2px;background:var(--accent);width:' + Math.max(4, Math.round(Math.log10(3e-3 / 1e-9) / 7 * 100)) + '%"></div></td></tr>').join('') + '</table></div>';
+  $('#w4-N').addEventListener('input', () => { const v = parseInt($('#w4-N').value.replace(/\s/g, ''), 10); if (isFinite(v) && v >= 2 && v <= 1e7) { S.N = v; renderN(); } });
+  $('#w4-N').addEventListener('blur', () => { $('#w4-N').value = fmtN(S.N); });
+  const TM = [['Liste, force brute', '3 ms', 3e-3], ['Dichotomie écrite à la main', '3 µs', 3e-6], ['bisect_left (bibliothèque)', '0,5 µs', 5e-7], ['dict de Python', '27 à 34 ns', 3e-8]];
+  $('#w4-times').innerHTML = '<div class="dwrap"><table class="dt">' + TM.map(m => '<tr><td style="width:40%">' + m[0] + '</td><td class="m" style="width:20%">' + m[1] + '</td><td><div style="height:14px;border-radius:2px;background:var(--accent);width:' + Math.max(4, Math.round(Math.log10(m[2] / 1e-9) / Math.log10(3e-3 / 1e-9) * 100)) + '%"></div></td></tr>').join('') + '</table></div>';
+  $('#w4-word').value = S.word;
   renderN(); plan();
 }
 WORKSHOPS.push({ id: 'w4', title: 'Exploitation', hint: 'Sur une liste de 424 579 mots, la recherche linéaire coûte N comparaisons, la dichotomie ⌈log₂ N⌉, le dictionnaire ≈ 1.',
-  mount: mountW4, reset: () => { Object.assign(W4, { N: 424579, word: 'obnubilé', steps: [], k: 0 }); } });
+  mount: mountW4, reset: () => { Object.assign(W4, { N: 424579, word: 'obnubilé', steps: [], k: 0, cmps: 0 }); } });
 
 /* ================= Atelier 5 : Table de hachage ================= */
 const W5 = {
   red: 'mod', method: 'chain', m: 8, entries: ENTRIES_DEMO.map(a => mkEntry(a[0], a[1])),
-  salt: 0n, salted: true, course: false, pyrule: false, auto: false, thr: 0.75,
-  sel: null, msg: null, dup: ''
+  salt: 0n, salted: false, course: false, pyrule: false, auto: false, thr: 0.75,
+  selKi: null, msg: null, dup: '', game: null
 };
+const METHOD_NAME = { chain: 'chaînage', lin: 'sondage linéaire', quad: 'sondage quadratique', dbl: 'double hachage' };
+const RED_NAME = { mod: 'modulo', mask: 'masque', mult: 'multiplication' };
 function mountW5(root) {
-  W5.salt = randSalt();
+  if (!W5.salt) W5.salt = randSalt();
   root.innerHTML = '<h2>Table de hachage</h2>' +
-    '<div class="verdict goal">Deux façons de créer un dictionnaire : une <b>table de hachage</b> (Python), accès en O(1) et mémoire O(n + N) où N est la taille de la table, ou un arbre binaire de recherche.</div>' +
+    '<div class="verdict goal">Idée centrale : au lieu de <b>chercher</b> une clé en parcourant tout, on la <b>calcule</b> : un calcul sur la clé donne directement la case où elle est rangée. Accès en O(1) ; mémoire O(n + m), où m est la taille du tableau.</div>' +
+    '<div class="flow" aria-label="Schéma des trois étapes"><span class="bx">clé k</span><span class="ar">→</span><span class="bx">1. hash(k) : grand entier</span><span class="ar">→</span><span class="bx">2. réduction : indice i dans [0, m−1]</span><span class="ar">→</span><span class="bx">3. case T[i] : paquet (hash, clé, valeur)</span></div>' +
+    '<div class="analogy"><b>Image :</b> un vestiaire. Le hash est un numéro de ticket énorme, la réduction le ramène au nombre de casiers disponibles, et deux tickets peuvent viser le même casier : c\'est une <b>collision</b>. Tout l\'art est de gérer les collisions sans perdre l\'accès rapide.</div>' +
     '<h3>1. Le hash donne un grand entier</h3><p>hash() renvoie toujours un entier de 64 bits, mais chaque type de clé occupe cette plage à sa façon :</p>' +
     '<ul style="padding-left:22px;line-height:1.7"><li><b>int</b> : le hash est l\'entier lui-même, tant qu\'il est dans ]−(2⁶¹ − 1), 2⁶¹ − 1[. Sinon, modulo 2⁶¹ − 1.</li><li><b>float</b> : deux nombres égaux ont le même hash (1 et 1.0). Sinon, p/q donne p × q⁻¹ modulo 2⁶¹ − 1.</li><li><b>str</b> : salage aléatoire, puis un entier réparti sur les 64 bits.</li></ul>' +
-    '<div class="opts"><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w5-course"> Valeurs de hash du cours (vache, cochon, poule, veau)</label><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w5-salt" checked> Salage aléatoire des chaînes</label><button class="btn" id="w5-newrun" type="button">Nouvelle exécution</button></div>' +
+    '<div class="opts"><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w5-course"> Hashs courts pour calculer à la main (vache, cochon, poule, veau)</label><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w5-salt"> Salage aléatoire des chaînes (comme Python)</label><button class="btn" id="w5-newrun" type="button">Nouvelle exécution</button></div>' +
     '<p class="mono small" id="w5-saltv"></p>' +
+    '<p class="small">Avec le salage actif, cliquez sur « Nouvelle exécution » : les chaînes changent de case, les entiers ne bougent pas. C\'est ce que fait Python à chaque démarrage.</p>' +
     '<h3>2. La réduction trouve la case</h3><div id="w5-red"></div><p class="small" id="w5-reddesc"></p><div id="w5-msl"></div>' +
     '<h3>3. Le tableau stocke le paquet</h3><p>Chaque case contient le hash, la clé et la valeur. Si deux clés visent la même case, on gère la collision :</p><div id="w5-method"></div><p class="small" id="w5-methoddesc"></p>' +
     '<div class="opts"><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w5-py"> Règle de Python : agrandir à 2/3, ×4 (×2 au-delà de 50 000 clés)</label><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w5-auto"> Agrandir si α dépasse le seuil</label></div><div id="w5-thr"></div>' +
-    '<div class="fld"><span>Entrées du dictionnaire (une par ligne, clé : valeur)</span><textarea id="w5-keys" rows="7" class="mono" spellcheck="false"></textarea></div><p class="small">La clé est un entier (42), un flottant (0.375) ou une chaîne (pomme, ou "42" entre guillemets).</p><p class="verdict warn" id="w5-dup" hidden></p>' +
+    '<h3>Les entrées du dictionnaire</h3>' +
+    '<div class="fld"><span>Une entrée par ligne, clé : valeur</span><textarea id="w5-keys" rows="7" class="mono" spellcheck="false"></textarea></div><p class="small">La clé est un entier (42), un flottant (0.375) ou une chaîne (pomme, ou "42" entre guillemets). « 42 » et « "42" » sont deux clés différentes.</p><p class="verdict warn" id="w5-dup" hidden></p>' +
     '<div class="files" style="margin:6px 0"><button class="btn pri" id="w5-animaux" type="button">Exemple du cours : animaux</button><button class="btn" id="w5-regen" type="button">Tirer d\'autres entrées</button></div>' +
-    '<h3>Opération sur une clé</h3><div class="opts"><label class="fld"><span>Clé k</span><input type="text" id="w5-opk" class="mono" style="width:140px" value="0.375" autocomplete="off"></label><label class="fld"><span>Valeur v</span><input type="text" id="w5-opv" class="mono" style="width:140px" value="30" autocomplete="off"></label></div>' +
-    '<div class="files"><button class="btn pri" id="w5-ins" type="button">d[k] = v</button><button class="btn" id="w5-find" type="button">d[k]</button><button class="btn" id="w5-del" type="button">del d[k]</button></div><p class="verdict" id="w5-msg"></p><div id="w5-steps"></div>' +
-    '<h3>Résultats</h3>' + stats([['Taille effective m', ''], ['Facteur de charge α = n / m', ''], ['Collisions', ''], ['Sondages par insertion (moy.)', ''], ['Plus longue chaîne / sondage', ''], ['Cases vides', '']]) +
+    '<h3>Opération sur une clé</h3><div class="opts"><label class="fld"><span>Clé k</span><input type="text" id="w5-opk" class="mono" value="0.375" autocomplete="off"></label><label class="fld"><span>Valeur v</span><input type="text" id="w5-opv" class="mono" value="30" autocomplete="off"></label></div>' +
+    '<div class="files"><button class="btn pri" id="w5-ins" type="button">d[k] = v</button><button class="btn" id="w5-find" type="button">d[k]</button><button class="btn" id="w5-del" type="button">del d[k]</button></div><p class="verdict" id="w5-msg" aria-live="polite"></p><div id="w5-trail"></div><div id="w5-steps"></div>' +
+    '<h3>Tableau</h3><div class="stagebox" id="w5-vis" style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff"></div>' +
+    '<h3>Résultats</h3>' + statsHtml([['Taille effective m', ''], ['Facteur de charge α = n / m', ''], ['Collisions', ''], ['Sondages par insertion (moy.)', ''], ['Plus longue chaîne / sondage', ''], ['Cases vides', '']], 'w5-stats') +
     '<p class="verdict warn" id="w5-warn" hidden></p>' +
     '<h3>Clés par case de départ</h3><svg id="w5-hist" viewBox="0 0 320 96" style="width:100%;max-width:400px;height:auto"></svg>' +
-    '<h3>Tableau</h3><div class="stagebox" id="w5-vis" style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff"></div>';
+    '<h3>À vous de jouer : rangez les clés</h3><p>Même réduction, même tableau (m cases), même gestion des collisions que ci-dessus. Pour des entiers, le hash est la clé elle-même : calculez la case de départ, puis <b>cliquez sur la case où la clé doit être rangée</b>. Changez la réduction ou la méthode pour voir ce qui change.</p><div id="w5-game"></div>';
   const S = W5;
-  // sliders
+  const curSalt = () => S.salted ? S.salt : 0n;
   const makeSlider = (hostId, o) => {
     const host = $(hostId); const wrap = document.createElement('div'); wrap.className = 'bar';
     wrap.innerHTML = '<span class="lab">' + o.name + ' = <b>' + o.get() + '</b></span><input type="range" min="' + o.min + '" max="' + o.max + '" step="' + o.step + '" value="' + o.get() + '" aria-label="' + o.name + '" style="flex:1;width:auto">';
     host.appendChild(wrap);
     const rng = wrap.querySelector('input');
-    rng.addEventListener('input', () => { o.set(parseFloat(rng.value)); wrap.querySelector('b').textContent = o.get(); render(null); });
+    rng.addEventListener('input', () => { o.set(parseFloat(rng.value)); wrap.querySelector('b').textContent = o.get(); render(); });
     return { sync: () => { rng.value = o.get(); wrap.querySelector('b').textContent = o.get(); } };
   };
   const msl = makeSlider('#w5-msl', { name: 'm', min: 2, max: 32, step: 1, get: () => S.m, set: v => { S.m = Math.round(v); } });
   const thr = makeSlider('#w5-thr', { name: 'seuil', min: 0.3, max: 1, step: 0.05, get: () => S.thr, set: v => { S.thr = v; } });
-  // segmented
-  const rd = $('#w5-red');
-  rd.append(chipsRow([['mod', 'Modulo'], ['mask', 'Masque'], ['mult', 'Multiplic.']], S.red, v => { S.red = v; render(null); }, 'Réduction'));
-  const md = $('#w5-method');
-  md.append(chipsRow([['chain', 'Chaînage'], ['lin', 'Linéaire'], ['quad', 'Quadr.'], ['dbl', 'Double']], S.method, v => { S.method = v; render(null); }, 'Collisions'));
-  // cases
-  $('#w5-py').addEventListener('change', e => { S.pyrule = e.target.checked; render(null); });
-  $('#w5-auto').addEventListener('change', e => { S.auto = e.target.checked; render(null); });
-  $('#w5-course').addEventListener('change', e => { S.course = e.target.checked; render(null); });
-  $('#w5-salt').addEventListener('change', e => { S.salted = e.target.checked; render(null); });
-  $('#w5-newrun').addEventListener('click', () => { S.salt = randSalt(); render(null); });
-  // entrées
+  $('#w5-py').addEventListener('change', e => { S.pyrule = e.target.checked; render(); });
+  $('#w5-auto').addEventListener('change', e => { S.auto = e.target.checked; render(); });
+  $('#w5-course').addEventListener('change', e => { S.course = e.target.checked; render(); });
+  $('#w5-salt').addEventListener('change', e => { S.salted = e.target.checked; render(); });
+  $('#w5-newrun').addEventListener('click', () => { S.salt = randSalt(); if (!S.salted) { S.salted = true; } render(); });
   const keysEl = $('#w5-keys');
   const entriesText = () => S.entries.map(e => e.label + ' : ' + e.v).join('\n');
   keysEl.value = entriesText();
-  keysEl.addEventListener('input', () => { const r = parseEntries(keysEl.value); S.entries = r.out; S.dup = r.dup; render(null); });
+  keysEl.addEventListener('input', () => { const r = parseEntries(keysEl.value); S.entries = r.out; S.dup = r.dup; render(); });
   keysEl.addEventListener('blur', () => { keysEl.value = entriesText(); });
   $('#w5-animaux').addEventListener('click', () => {
     S.entries = [mkEntry('vache', '1000'), mkEntry('cochon', '6.5'), mkEntry('poule', 'None')];
     S.course = true; S.salted = false; S.red = 'mod'; S.method = 'lin'; S.m = 8; S.auto = false; S.pyrule = false;
-    $('#w5-opk').value = 'veau'; $('#w5-opv').value = 'None'; S.sel = null; S.msg = null; S.dup = ''; render(null);
+    $('#w5-opk').value = 'veau'; $('#w5-opv').value = 'None'; S.selKi = null; S.msg = null; S.dup = ''; keysEl.value = entriesText(); render();
   });
   $('#w5-regen').addEventListener('click', () => {
-    const n = S.entries.length; S.entries = [];
+    const n = S.entries.length || 8; S.entries = [];
     const WORDS = ['pomme', 'poire', 'cerise', 'banane', 'kiwi', 'fraise', 'citron', 'mangue', 'orange', 'prune', 'figue', 'melon', 'raisin', 'abricot', 'ananas', 'pêche', 'datte', 'noix', 'lime', 'coing'];
     let guard = 0;
-    while (S.entries.length < n && guard++ < 200) {
+    while (S.entries.length < n && guard++ < 300) {
       const r = Math.random(); let lab;
       if (r < 0.4) lab = WORDS[Math.floor(Math.random() * WORDS.length)];
       else if (r < 0.7) lab = String(Math.floor(Math.random() * 200) - 50);
@@ -924,49 +971,57 @@ function mountW5(root) {
       if (!e || S.entries.some(x => x.id === e.id)) continue;
       S.entries.push(e);
     }
-    S.sel = null; S.msg = null; S.dup = ''; render(null);
+    S.selKi = null; S.msg = null; S.dup = ''; keysEl.value = entriesText(); render();
   });
-  // opérations
   const opKi = () => parseKey($('#w5-opk').value);
   const opVal = () => $('#w5-opv').value.trim().slice(0, 20);
   const entryOf = id => S.entries.find(x => x.id === id) || null;
   function doInsert() {
-    const ki = opKi(); if (!ki) return;
+    const ki = opKi(); if (!ki) { S.msg = { t: 'warn', h: 'Saisissez une clé k.' }; render(); return; }
     const e = entryOf(ki.id);
-    if (e) { e.v = opVal(); S.sel = ki.id; S.msg = { mode: 'upd', ki }; }
+    if (e) { e.v = opVal(); S.selKi = ki; S.msg = { mode: 'upd', ki }; }
     else if (S.entries.length >= 60) { S.msg = { t: 'no', h: 'Limite de 60 entrées atteinte.' }; }
-    else { S.entries.push(mkEntry(ki.label, opVal())); S.sel = ki.id; S.msg = { mode: 'ins', ki }; }
-    render(null);
+    else { S.entries.push(mkEntry(ki.label, opVal())); S.selKi = ki; S.msg = { mode: 'ins', ki }; }
+    keysEl.value = entriesText(); render();
   }
   $('#w5-ins').addEventListener('click', doInsert);
-  $('#w5-find').addEventListener('click', () => { const ki = opKi(); if (!ki) return; S.sel = ki.id; S.msg = { mode: 'find', ki }; render(null); });
+  $('#w5-find').addEventListener('click', () => { const ki = opKi(); if (!ki) { S.msg = { t: 'warn', h: 'Saisissez une clé k.' }; render(); return; } S.selKi = ki; S.msg = { mode: 'find', ki }; render(); });
   $('#w5-del').addEventListener('click', () => {
-    const ki = opKi(); if (!ki) return;
+    const ki = opKi(); if (!ki) { S.msg = { t: 'warn', h: 'Saisissez une clé k.' }; render(); return; }
     const i = S.entries.findIndex(x => x.id === ki.id);
-    if (i < 0) { S.sel = ki.id; S.msg = { mode: 'delmiss', ki }; }
-    else { S.entries.splice(i, 1); S.sel = null; S.msg = { t: 'yes', h: 'Entrée <b>' + esc(ki.label) + '</b> supprimée. Le tableau est reconstruit avec les entrées restantes.' }; }
-    render(null);
+    if (i < 0) { S.selKi = ki; S.msg = { mode: 'delmiss', ki }; }
+    else { S.entries.splice(i, 1); S.selKi = null; S.msg = { t: 'yes', h: 'Entrée <b>' + esc(ki.label) + '</b> supprimée. Le tableau est reconstruit avec les entrées restantes (dans Python, la case est marquée « supprimée » pour ne pas casser les sondages).' }; }
+    keysEl.value = entriesText(); render();
   });
-  $('#w5-opk').addEventListener('input', () => renderSteps());
+  $('#w5-opk').addEventListener('input', () => { HOV = S.course ? COURSE_HASH : null; renderSteps(getB()); });
   $('#w5-opk').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doInsert(); } });
   $('#w5-opv').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doInsert(); } });
-  // rendu
+
+  function effM() {
+    let m = S.m;
+    if (S.pyrule) { const n = S.entries.length; while (n / m > 2 / 3 && m < 4096) m *= (n < 50000 ? 4 : 2); }
+    else if (S.auto) { while (S.entries.length / m > S.thr && m < 64) m = Math.min(64, 2 * m); }
+    return m;
+  }
+  const getB = () => buildTable(S.entries, effM(), S.red, S.method, curSalt());
+
   function renderVis(B, pathInfo) {
-    const pm = new Map();
-    if (pathInfo) pathInfo.path.forEach((p, i) => pm.set(p.b + ':' + p.pos, i));
+    const lab = new Map(), mark = new Map();
+    if (pathInfo) pathInfo.path.forEach((p, i) => { mark.set(p.b, true); lab.set(p.b + ':' + p.pos, B.chain ? (p.pos < 0 ? '' : String(p.pos + 1)) : String(i + 1)); });
     const last = pathInfo && pathInfo.found ? pathInfo.path[pathInfo.path.length - 1] : null;
     const isFound = (b, pos) => last && last.b === b && last.pos === pos;
-    let html = '<div class="small" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--accent);background:var(--accent-soft);vertical-align:-2px"></i> à sa case</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--bad);background:rgba(192,40,31,.15);vertical-align:-2px"></i> collision</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--ok);background:rgba(30,122,46,.15);vertical-align:-2px"></i> trouvée</span></div>';
+    const tag = (b, pos) => { const l = lab.get(b + ':' + pos); return l ? '[' + l + '] ' : ''; };
+    let html = '<div class="small" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--accent);background:var(--accent-soft);vertical-align:-2px"></i> à sa case</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--bad);background:rgba(192,40,31,.15);vertical-align:-2px"></i> a subi une collision</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--ok);background:rgba(30,122,46,.15);vertical-align:-2px"></i> trouvée</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--warn);vertical-align:-2px"></i> case visitée [n° d\'essai]</span></div>';
     html += '<div class="grid2">';
     for (let i = 0; i < B.m; i++) {
       const b = B.chain ? B.T[i] : null;
       const one = B.chain ? null : B.T[i];
-      html += '<div class="bucket' + ((B.chain ? !b.length : one === null) ? ' empty' : '') + '"><div class="bi">case ' + i + (isPow2(B.m) && B.m > 1 ? ' · ' + i.toString(2).padStart(Math.log2(B.m), '0') : '') + '</div>';
+      html += '<div class="bucket' + ((B.chain ? !b.length : one === null) ? ' empty' : '') + (mark.has(i) ? ' onpath' : '') + '"><div class="bi">case ' + i + (isPow2(B.m) && B.m > 1 ? ' · ' + i.toString(2).padStart(Math.log2(B.m), '0') : '') + (mark.has(i) && !B.chain ? ' ' + tag(i, 0) : '') + '</div>';
       if (B.chain) {
         if (!b.length) html += '<span class="small">∅</span>';
-        else b.forEach((k, pos) => { const e = entryOf(k); const key = i + ':' + pos; const onp = pm.has(key); const f = isFound(i, pos); const coll = pos > 0; html += '<span class="pkt' + (f ? ' hit' : coll ? ' coll' : '') + '" title="' + esc(e.label) + ' → ' + esc(e.v) + '">' + (onp ? '[' + pm.get(key) + '] ' : '') + esc(e.label) + ' → ' + esc(e.v) + '</span>'; });
-      } else if (one === null) html += '<span class="small">∅</span>';
-      else { const e = entryOf(one), key = i + ':0', onp = pm.has(key), f = isFound(i, 0), coll = B.info[one].home !== i; html += '<span class="pkt' + (f ? ' hit' : coll ? ' coll' : '') + '" title="' + esc(e.label) + ' → ' + esc(e.v) + '">' + (onp ? '[' + pm.get(key) + '] ' : '') + esc(e.label) + ' → ' + esc(e.v) + '</span>'; }
+        else b.forEach((k, pos) => { const e = entryOf(k); const f = isFound(i, pos); const coll = pos > 0; html += '<span class="pkt' + (f ? ' hit' : coll ? ' coll' : '') + '" title="' + esc(e.label) + ' → ' + esc(e.v) + '">' + tag(i, pos) + esc(e.label) + ' → ' + esc(e.v) + '</span>'; });
+      } else if (one === null) html += '<span class="small">∅ libre</span>';
+      else { const e = entryOf(one), f = isFound(i, 0), coll = B.info[one].home !== i; html += '<span class="pkt' + (f ? ' hit' : coll ? ' coll' : '') + '" title="' + esc(e.label) + ' → ' + esc(e.v) + '">' + esc(e.label) + ' → ' + esc(e.v) + '</span>'; }
       html += '</div>';
     }
     html += '</div>';
@@ -989,10 +1044,31 @@ function mountW5(root) {
     for (let i = 0; i < B.m; i += step) s += '<text x="' + (left + i * bw + bw / 2).toFixed(2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10" fill="#6a6a78">' + i + '</text>';
     $('#w5-hist').innerHTML = s;
   }
+  function trailHtml(B, ki, pi) {
+    if (!pi || !pi.path.length) return '';
+    const rows = [];
+    if (B.chain) {
+      rows.push('Réduction du hash : aller à la case <b>' + pi.path[0].b + '</b>.');
+      for (let i = 1; i < pi.path.length; i++) {
+        const p = pi.path[i], k = B.T[p.b][p.pos], e = entryOf(k);
+        rows.push('Comparer avec <code>' + esc(e.label) + '</code> : ' + (k === ki.id ? '<b>c\'est la clé</b>.' : 'clé différente, élément suivant de la liste.'));
+      }
+      if (!pi.found) rows.push(B.T[pi.path[0].b].length ? 'Fin de la liste : la clé est <b>absente</b>.' : 'La liste de cette case est vide : la clé est <b>absente</b>.');
+    } else {
+      pi.path.forEach((p, i) => {
+        const occ = B.T[p.b], e = occ !== null ? entryOf(occ) : null;
+        const head = (i === 0 ? 'Case de départ' : 'Essai ' + (i + 1) + ' (' + METHOD_NAME[S.method] + ')') + ' : case <b>' + p.b + '</b>';
+        if (occ === null) rows.push(head + ' libre' + (pi.found ? '.' : ' : la clé est <b>absente</b> (c\'est là qu\'elle serait rangée).'));
+        else if (occ === ki.id) rows.push(head + ' contient la clé : <b>trouvée</b>.');
+        else rows.push(head + ' occupée par <code>' + esc(e.label) + '</code> : <b>collision</b>, on passe à la case suivante de la suite d\'essais.');
+      });
+    }
+    return '<p class="small" style="margin:6px 0 2px"><b>Déroulé pas à pas</b> (les numéros [n] sont repérés dans le tableau) :</p><ol class="probes">' + rows.map(r => '<li>' + r + '</li>').join('') + '</ol>';
+  }
   function renderMsg(B) {
     const el = $('#w5-msg'), m = S.msg;
-    el.className = 'verdict';
-    if (!m) { el.innerHTML = 'Saisis une clé et une valeur, puis choisis une opération.'; return; }
+    el.className = 'verdict'; $('#w5-trail').innerHTML = '';
+    if (!m) { el.innerHTML = 'Saisissez une clé et une valeur, puis choisissez une opération. Le tableau montrera le chemin suivi.'; return; }
     if (m.t) { el.className = 'verdict ' + m.t; el.innerHTML = m.h; return; }
     const ki = m.ki, pi = pathFor(B, ki, S.red, S.method), inf = B.info[ki.id], unit = B.chain ? 'comparaison' : 'sondage';
     const pl = n => n + ' ' + unit + (n > 1 ? 's' : '');
@@ -1009,95 +1085,173 @@ function mountW5(root) {
       else { t = '<b>KeyError</b> : ' + esc(ki.label) + ' est absente (' + pl(pi.probes) + ').'; el.className = 'verdict no'; }
     } else if (m.mode === 'delmiss') { t = '<b>KeyError</b> : ' + esc(ki.label) + ' est absente, rien à supprimer.'; el.className = 'verdict no'; }
     el.innerHTML = t;
+    $('#w5-trail').innerHTML = trailHtml(B, ki, pi);
   }
-  function renderSteps() {
+  function renderSteps(B) {
     const ki = opKi(); if (!ki) { $('#w5-steps').innerHTML = ''; return; }
-    const B = buildTable(S.entries, effM(), S.red, S.method, S.salt), h = hashOf(ki, S.salt), i = (S.red === 'mod' ? Number(bmod(h, B.m)) : S.red === 'mask' ? Number(h & BigInt(B.m - 1)) : Math.floor(B.m * ((Number(BigInt.asUintN(32, h)) * ((Math.sqrt(5) - 1) / 2)) % 1)));
+    const hf = hashOf(ki, curSalt()), i = reduce(hf, B.m, S.red);
     const en = entryOf(ki.id);
     let s3;
-    if (en) { const inf = B.info[ki.id]; s3 = inf.placed ? (B.chain ? 'Case <b>' + inf.home + '</b>, position ' + (inf.pos + 1) + ' : le paquet (hash, clé, valeur) y est rangé.' : 'Case <b>' + inf.slot + '</b> : le paquet y est rangé' + (inf.slot !== i ? ' après collision (case de départ ' + i + ').' : '.')) : 'Aucune case libre : la clé n\'a pas pu être rangée.'; }
-    else s3 = 'La clé n\'est pas dans le tableau. Elle serait rangée à partir de la case <b>' + i + '</b>.';
-    $('#w5-steps').innerHTML = '<div class="steps"><div class="st"><span class="n" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px">1</span><div><b>hash(' + esc(ki.label) + ')</b><span class="big mono">' + h + '</span><span class="small">' + (ki.type === 'str' ? 'Chaîne : salage aléatoire' + (S.salted ? ' (sel ' + S.salt.toString(16).slice(0, 8) + '…)' : ' désactivé') + ', puis un entier réparti sur les 64 bits.' : 'Entier ou flottant : voir les parties précédentes.') + '</span></div></div>' +
-      '<div class="st"><span class="n" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px">2</span><div><b>Réduction en indice</b><span class="big mono">' + (S.red === 'mod' ? h + ' mod ' + B.m + ' = <b>' + i + '</b>' : S.red === 'mask' ? h + ' ET ' + (B.m - 1) + ' = <b>' + i + '</b>' : '⌊' + B.m + ' · frac(' + BigInt.asUintN(32, h) + ' · φ)⌋ = <b>' + i + '</b>') + '</span></div></div>' +
-      '<div class="st"><span class="n" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px">3</span><div><b>Stockage</b><span class="small">' + s3 + '</span></div></div></div>';
+    if (en) { const inf = B.info[ki.id]; s3 = inf && inf.placed ? (B.chain ? 'Case <b>' + inf.home + '</b>, position ' + (inf.pos + 1) + ' : le paquet (hash, clé, valeur) y est rangé.' : 'Case <b>' + inf.slot + '</b> : le paquet y est rangé' + (inf.slot !== i ? ' après collision (case de départ ' + i + ').' : '.')) : 'Aucune case libre : la clé n\'a pas pu être rangée.'; }
+    else s3 = 'La clé n\'est pas dans le tableau. Elle serait rangée à partir de la case <b>' + i + '</b>' + (B.chain ? ' (à la fin de la liste de cette case).' : (B.T[i] !== null ? ', mais cette case est occupée : collision.' : ', qui est libre.'));
+    const s1 = ki.type === 'str' ? (HOV && HOV[ki.s] !== undefined ? 'Hash court de démonstration, pour calculer à la main.' : 'Chaîne : salage aléatoire' + (S.salted ? ' (sel ' + S.salt.toString(16).slice(0, 8) + '…)' : ' désactivé') + ', puis un entier réparti sur les 64 bits.') : (ki.type === 'int' || ki.big !== undefined ? 'Entier : le hash est l\'entier lui-même (modulo 2⁶¹ − 1 s\'il est trop grand).' : 'Flottant : p × q⁻¹ modulo 2⁶¹ − 1 (voir l\'atelier « Fonction hash »).');
+    const s2 = S.red === 'mod' ? hf + ' mod ' + B.m + ' = <b>' + i + '</b>' : S.red === 'mask' ? hf + ' ET ' + (B.m - 1) + ' = <b>' + i + '</b>' + (isPow2(B.m) ? ' (les ' + Math.log2(B.m) + ' bits de poids faible)' : '') : '⌊' + B.m + ' · frac(' + BigInt.asUintN(32, hf) + ' · φ)⌋ = <b>' + i + '</b>';
+    const extra = S.method === 'dbl' ? '<span class="small">Pas du double hachage : 1 + hash mod (m−1) = ' + h2Of(hf, B.m) + '.</span>' : '';
+    const stp = (n, b, body) => '<div class="st"><span class="n">' + n + '</span><div><b>' + b + '</b>' + body + '</div></div>';
+    $('#w5-steps').innerHTML = '<div style="margin:6px 0">' +
+      stp(1, 'hash(' + esc(ki.label) + ')', '<span class="big">' + hf + '</span><span class="small">' + s1 + '</span>') +
+      stp(2, 'Réduction en indice (' + RED_NAME[S.red] + ', m = ' + B.m + ')', '<span class="big">' + s2 + '</span>') +
+      stp(3, 'Stockage', '<span class="small">' + s3 + '</span>' + extra) + '</div>';
   }
-  function effM() {
-    let m = S.m;
-    if (S.pyrule) { const n = S.entries.length; while (n / m > 2 / 3 && m < 4096) m *= (n < 50000 ? 4 : 2); }
-    else if (S.auto) { while (S.entries.length / m > S.thr && m < 64) m = Math.min(64, 2 * m); }
-    return m;
-  }
-  function render(skip) {
-    const B = buildTable(S.entries, effM(), S.red, S.method, S.salt);
-    B.salt = S.salt;
+  function render() {
+    HOV = S.course ? COURSE_HASH : null;
+    const B = getB();
+    setChips('#w5-red', [['mod', 'Modulo'], ['mask', 'Masque'], ['mult', 'Multiplic.']], S.red, v => { S.red = v; render(); }, 'Réduction');
+    setChips('#w5-method', [['chain', 'Chaînage'], ['lin', 'Linéaire'], ['quad', 'Quadr.'], ['dbl', 'Double']], S.method, v => { S.method = v; render(); }, 'Collisions');
     $('#w5-reddesc').textContent = { mod: 'indice = hash mod m : le reste de la division euclidienne, entre 0 et m−1.', mask: 'indice = hash ET (m−1) : on garde les bits de poids faible. Valable avec m = 2, 4, 8, 16… (méthode de Python).', mult: 'indice = ⌊m · frac(x · φ)⌋ où x est formé des 32 bits de poids faible du hash et φ = 0,618…' }[S.red];
     $('#w5-methoddesc').textContent = { chain: 'Chaînage séparé : chaque case contient une liste de paquets.', lin: 'Sondage linéaire : essai des cases i, i+1, i+2…', quad: 'Sondage quadratique : essai des cases i, i+1², i+2²… Peut échouer si α dépasse 0,5.', dbl: 'Double hachage : le pas 1 + hash mod (m−1) change d\'une clé à l\'autre.' }[S.method];
-    $('#w5-saltv').textContent = S.salted ? 'sel = ' + hex64(S.salt) : 'sans sel : le hash est déterministe';
+    $('#w5-saltv').textContent = S.salted ? 'sel = ' + hex64(S.salt) : 'sans sel : le hash des chaînes est déterministe (stable d\'une exécution à l\'autre)';
     $('#w5-dup').hidden = !S.dup; $('#w5-dup').textContent = S.dup;
-    const st = $('#w5-vis').previousElementSibling; // pas utilisé
-    const bStats = $('#w5-vis').parentElement.querySelectorAll('.gstats');
-    // stats
-    const statsEl = $('#w5-vis').parentElement.querySelector('.gstats');
-    if (statsEl) {
-      const bs = statsEl.querySelectorAll('.stat b');
-      if (bs.length >= 6) {
-        bs[0].textContent = B.m + (B.m !== S.m ? ' (agrandi)' : '');
-        bs[1].textContent = fmt(B.n / B.m, 2);
-        bs[2].textContent = String(B.collisions);
-        bs[3].textContent = fmt(B.avg, 2);
-        bs[4].textContent = B.maxProbe;
-        bs[5].textContent = B.empty + ' / ' + B.m;
-      }
-    }
+    const bs = $('#w5-stats').querySelectorAll('.stat b');
+    bs[0].textContent = B.m + (B.m !== S.m ? ' (agrandi)' : '');
+    bs[1].textContent = fmt(B.n / B.m, 2);
+    bs[2].textContent = String(B.collisions);
+    bs[3].textContent = fmt(B.avg, 2);
+    bs[4].textContent = B.maxProbe;
+    bs[5].textContent = B.empty + ' / ' + B.m;
     const notes = [];
     if (B.failed.length) notes.push('<b>' + B.failed.length + ' entrée' + (B.failed.length > 1 ? 's' : '') + ' non rangée' + (B.failed.length > 1 ? 's' : '') + '</b> : ' + B.failed.map(esc).join(', ') + '. ' + (B.n > B.m ? 'Il y a plus d\'entrées que de cases.' : 'Les sondages ne visitent pas toutes les cases.'));
     if (S.red === 'mask' && !isPow2(B.m)) notes.push('Masque : m = ' + B.m + ' n\'est pas une puissance de 2, certaines cases ne sont jamais visées.');
     if (S.method === 'dbl' && !isPrime(B.m)) notes.push('m = ' + B.m + ' n\'est pas premier : le double hachage peut ne visiter qu\'une partie des cases.');
     if (S.method === 'quad' && B.n / B.m > 0.5 && !B.failed.length) notes.push('α > 0,5 : le sondage quadratique n\'a plus de garantie de trouver une case libre.');
+    if (B.n / B.m > 1 && !B.chain) notes.push('α > 1 : avec l\'adressage ouvert, il y a plus de paquets que de cases. Seul le chaînage accepte plus d\'entrées que de cases.');
     $('#w5-warn').hidden = !notes.length; $('#w5-warn').innerHTML = notes.join('<br>');
     renderHist(B);
     renderMsg(B);
-    renderSteps();
-    renderVis(B, S.sel ? pathFor(B, (S.msg && S.msg.ki && S.msg.ki.id === S.sel) ? S.msg.ki : entryOf(S.sel).ki, S.red, S.method) : null);
+    renderSteps(B);
+    renderVis(B, S.selKi ? pathFor(B, S.selKi, S.red, S.method) : null);
     msl.sync(); thr.sync();
     $('#w5-py').checked = S.pyrule; $('#w5-auto').checked = S.auto; $('#w5-course').checked = S.course; $('#w5-salt').checked = S.salted;
     if (document.activeElement !== keysEl) keysEl.value = entriesText();
+    syncGame();
   }
-  render(null);
+
+  /* ----- mini-jeu : rangez les clés ----- */
+  const gsig = () => [S.red, S.method, S.m].join('|');
+  function newGame() {
+    const m = S.m;
+    if (m < 4) { S.game = { sig: gsig(), small: true }; return; }
+    const n = Math.min(7, m - 1), keys = [];
+    while (keys.length < n - 2) { const k = 10 + Math.floor(Math.random() * 90); if (!keys.includes(k)) keys.push(k); }
+    for (let j = 0; j < 2 && keys.length < n; j++) { let k = keys[j] + m * (1 + Math.floor(Math.random() * 3)), g = 0; while (keys.includes(k) && g++ < 20) k += m; keys.push(k); }
+    for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
+    S.game = { sig: gsig(), m, keys, idx: 0, cells: S.method === 'chain' ? Array.from({ length: m }, () => []) : new Array(m).fill(null), msg: null, errors: 0, coll: 0, tries: 0, hint: false, lost: [] };
+  }
+  function gameExpected(G) {
+    const k = G.keys[G.idx], ki = parseKey(String(k)), hf = hashOf(ki, 0n), m = G.m, home = reduce(hf, m, S.red), hd = h2Of(hf, m);
+    if (S.method === 'chain') return { k, hf, home, slot: home, hd };
+    for (let i = 0; i < m; i++) { const j = stepper(S.method, home, i, hd, m); if (G.cells[j] === null) return { k, hf, home, slot: j, hd, probes: i + 1 }; }
+    return { k, hf, home, slot: -1, hd };
+  }
+  function settleGame() {
+    const G = S.game;
+    while (G.idx < G.keys.length) {
+      const ex = gameExpected(G);
+      if (ex.slot !== -1) return;
+      G.lost.push(ex.k); G.msg = { t: 'warn', h: 'Aucune case libre atteignable pour <b>' + ex.k + '</b> avec ce sondage : la clé est perdue. Voilà pourquoi on évite cette méthode quand α grandit.' }; G.idx++; G.tries = 0; G.hint = false;
+    }
+  }
+  const redExplain = (ex, m) => S.red === 'mod' ? ex.k + ' mod ' + m + ' = <b>' + ex.home + '</b>' : S.red === 'mask' ? ex.k + ' ET ' + (m - 1) + ' = <b>' + ex.home + '</b>' : '⌊' + m + ' · frac(' + ex.k + ' · φ)⌋ = <b>' + ex.home + '</b>';
+  function playCell(i) {
+    const G = S.game; if (!G || G.small || G.idx >= G.keys.length) return;
+    const ex = gameExpected(G), chain = S.method === 'chain';
+    const occHome = chain ? G.cells[ex.home].length > 0 : G.cells[ex.home] !== null;
+    if (i === ex.slot) {
+      const coll = occHome;
+      if (chain) G.cells[i].push(ex.k); else G.cells[i] = ex.k;
+      if (coll) G.coll++;
+      G.msg = { t: 'yes', h: '<b>Bien joué.</b> ' + redExplain(ex, G.m) + (coll ? (chain ? ' : la case contient déjà une liste, on ajoute <b>' + ex.k + '</b> à la fin (collision).' : ' : case occupée, collision ; ' + METHOD_NAME[S.method] + ' → case <b>' + ex.slot + '</b> (' + ex.probes + ' sondages).') : ' : case libre, on y range la clé.') };
+      G.idx++; G.tries = 0; G.hint = false; settleGame();
+    } else {
+      G.errors++; G.tries++;
+      const occ = chain ? (G.cells[ex.home].length ? G.cells[ex.home].join(', ') : null) : G.cells[ex.home];
+      let t = '<b>Pas ici.</b> Case de départ : ' + redExplain(ex, G.m) + '. ';
+      if (i !== ex.home && !occHome) t += 'Cette case de départ est libre : c\'est là que la clé se range.';
+      else if (occHome) t += 'Elle est occupée par ' + occ + ' : <b>collision</b>. ' + ({ chain: 'Avec le chaînage, la clé reste dans la case de départ, à la suite de la liste.', lin: 'Avec le sondage linéaire, essayez i+1, i+2… (modulo m) jusqu\'à une case libre.', quad: 'Avec le sondage quadratique, essayez i+1², i+2², … (modulo m).', dbl: 'Avec le double hachage, avancez du pas 1 + k mod (m−1) = ' + h2Of(ex.hf, G.m) + ' (modulo m).' }[S.method]);
+      else t += 'Revoyez le calcul.';
+      if (G.tries >= 2) t += ' La bonne case est la numéro <b>' + ex.slot + '</b>.';
+      G.msg = { t: 'no', h: t };
+    }
+    renderGame();
+  }
+  function renderGame() {
+    const box = $('#w5-game'), G = S.game; box.innerHTML = '';
+    if (!G) return;
+    if (G.small) { box.append(h('p', { class: 'verdict warn' }, 'Choisissez m ≥ 4 avec le curseur pour jouer.')); return; }
+    const done = G.idx >= G.keys.length;
+    const chain = S.method === 'chain';
+    const head = h('div', { class: 'verdict goal', 'aria-live': 'polite' });
+    if (!done) {
+      const ex = gameExpected(G);
+      head.innerHTML = 'Clé <b>' + (G.idx + 1) + ' / ' + G.keys.length + '</b> : rangez <b>k = ' + ex.k + '</b>. <span class="mono">hash(' + ex.k + ') = ' + ex.hf + '</span>. Réduction : ' + RED_NAME[S.red] + ', m = ' + G.m + ', ' + METHOD_NAME[S.method] + '.' + (G.hint ? '<br><b>Indice :</b> ' + redExplain(ex, G.m) + (chain ? (G.cells[ex.home].length ? ' (case occupée : ajouter à la liste).' : ' (case libre).') : (G.cells[ex.home] !== null ? ' ; case occupée par ' + G.cells[ex.home] + ' : appliquez la règle de collision.' : ' ; case libre.')) : '');
+    } else {
+      head.innerHTML = '<b>Série terminée.</b> ' + G.errors + ' erreur' + (G.errors > 1 ? 's' : '') + ', ' + G.coll + ' collision' + (G.coll > 1 ? 's' : '') + ' rencontrée' + (G.coll > 1 ? 's' : '') + ' sur ' + G.keys.length + ' clés' + (G.lost.length ? ', ' + G.lost.length + ' clé' + (G.lost.length > 1 ? 's' : '') + ' perdue' + (G.lost.length > 1 ? 's' : '') + ' (' + G.lost.join(', ') + ')' : '') + '. Essayez une autre réduction ou une autre méthode, puis rejouez : les collisions changent.';
+    }
+    box.append(head);
+    const row = h('div', { class: 'files', style: 'margin:6px 0' });
+    if (!done) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { G.hint = !G.hint; renderGame(); } }, G.hint ? 'Masquer l\'indice' : 'Indice'));
+    row.append(h('button', { class: 'btn' + (done ? ' pri' : ''), type: 'button', onclick: () => { newGame(); settleGame(); renderGame(); } }, done ? 'Nouvelle série' : 'Recommencer'));
+    box.append(row);
+    const target = !done && G.tries >= 2 ? gameExpected(G).slot : -1;
+    const grid = h('div', { class: 'grid2' });
+    for (let i = 0; i < G.m; i++) {
+      const c = G.cells[i], empty = chain ? !c.length : c === null;
+      const b = h('button', { type: 'button', class: 'bucket' + (empty ? ' empty' : '') + (i === target ? ' target' : ''), disabled: done, 'aria-label': 'case ' + i, onclick: () => playCell(i) },
+        h('div', { class: 'bi' }, 'case ' + i), empty ? h('span', { class: 'small' }, '∅') : (chain ? c.map((k, p) => h('span', { class: 'pkt' + (p > 0 ? ' coll' : '') }, String(k))) : h('span', { class: 'pkt' + (parseKey(String(c)) && reduce(hashOf(parseKey(String(c)), 0n), G.m, S.red) !== i ? ' coll' : '') }, String(c))));
+      grid.append(b);
+    }
+    box.append(grid);
+    if (G.msg) box.append(h('p', { class: 'verdict ' + G.msg.t, html: G.msg.h }));
+  }
+  function syncGame() {
+    if (!S.game || S.game.sig !== gsig()) { newGame(); if (!S.game.small) settleGame(); }
+    renderGame();
+  }
+  render();
 }
-WORKSHOPS.push({ id: 'w5', title: 'Table de hachage', hint: 'Choisissez une réduction (modulo, masque, multiplication) et un traitement des collisions, puis insérez des clés et observez le facteur de charge et les collisions.',
-  mount: mountW5, reset: () => { Object.assign(W5, { red: 'mod', method: 'chain', m: 8, entries: ENTRIES_DEMO.map(a => mkEntry(a[0], a[1])), salted: true, course: false, pyrule: false, auto: false, thr: 0.75, sel: null, msg: null, dup: '' }); } });
+WORKSHOPS.push({ id: 'w5', title: 'Table de hachage', hint: 'Choisissez une réduction (modulo, masque, multiplication) et un traitement des collisions, insérez des clés, suivez le chemin dans le tableau, puis jouez à ranger les clés vous-même.',
+  mount: mountW5, leave: () => { HOV = null; }, reset: () => { HOV = null; Object.assign(W5, { red: 'mod', method: 'chain', m: 8, entries: ENTRIES_DEMO.map(a => mkEntry(a[0], a[1])), salted: false, course: false, pyrule: false, auto: false, thr: 0.75, selKi: null, msg: null, dup: '', game: null }); } });
 
 /* ================= Atelier 6 : Fonction hash ================= */
-const W6 = { sv: 'anniv', N: 365, n: 23, pexp: 4, x: '0.375', q: '8', m: '11', p: '3', s1: 'bonjour', s2: 'bonjouR', salted: true, salt: 0n, dsN: 2000, dsSalt: false, simMsg: '' };
+const W6 = { sv: 'anniv', N: 365, n: 23, dsSalt: false };
 function mountW6(root) {
-  W6.salt = randSalt();
-  root.innerHTML = '<h2>La fonction hash</h2><p>Sur un ordinateur 64 bits, <code>hash()</code> renvoie un entier de [−2⁶³ , 2⁶³ − 1], soit 2⁶⁴ ≈ 1,8 × 10¹⁹ valeurs : environ 18 milliards de milliards. Pourquoi si grand ? Pour éviter le <b>paradoxe des anniversaires</b>.</p>' +
+  root.innerHTML = '<h2>La fonction hash</h2><p>Sur un ordinateur 64 bits, <code>hash()</code> renvoie un entier de [−2⁶³ , 2⁶³ − 1], soit 2⁶⁴ ≈ 1,8 × 10¹⁹ valeurs : environ 18 milliards de milliards. Pourquoi si grand ? Pour éviter le <b>paradoxe des anniversaires</b>. Choisissez un thème : chacun a ses curseurs et ses boutons.</p>' +
     '<div id="w6-seg"></div><div id="w6-body"></div>';
   const S = W6;
   function render() {
-    $('#w6-seg').innerHTML = '';
-    $('#w6-seg').append(chipsRow([['anniv', 'Anniversaires'], ['mers', 'Mersenne'], ['inv', 'Float'], ['str', 'Chaînes']], S.sv, v => { S.sv = v; render(); }, 'Thème'));
+    setChips('#w6-seg', [['anniv', 'Anniversaires'], ['mers', 'Mersenne'], ['inv', 'Float'], ['str', 'Chaînes']], S.sv, v => { S.sv = v; render(); }, 'Thème');
     const B = $('#w6-body');
     if (S.sv === 'anniv') {
       B.innerHTML = '<h3>Paradoxe des anniversaires</h3><p>Avec n personnes (les clés) et N jours (les cases), la probabilité d\'avoir au moins deux anniversaires identiques est :</p><div class="formula">P = 1 − (N/N) × ((N−1)/N) × … × ((N−n+1)/N)</div>' +
-        '<div class="opts"><label class="fld"><span>N (cases)</span><input type="text" id="w6-N" class="mono" style="width:140px"></label><label class="fld"><span>n (clés)</span><input type="text" id="w6-n" class="mono" style="width:140px"></label></div><div class="files"><button class="btn" id="w6-365" type="button">365 jours</button><button class="btn" id="w6-2p20" type="button">2²⁰ cases</button><button class="btn" id="w6-2p64" type="button">2⁶⁴ valeurs</button><button class="btn pri" id="w6-sim" type="button">Simuler 2 000 tirages</button></div>' +
-        '<p class="verdict" id="w6-simmsg"></p><div id="w6-chart-wrap"><svg id="w6-chart" viewBox="0 0 600 260" style="width:100%;max-width:640px;height:auto"></svg></div>' +
+        '<div class="opts"><label class="fld"><span>N (cases)</span><input type="text" id="w6-N" class="mono"></label><label class="fld"><span>n (clés)</span><input type="text" id="w6-n" class="mono"></label></div><div class="files"><button class="btn" id="w6-365" type="button">365 jours</button><button class="btn" id="w6-2p20" type="button">2²⁰ cases</button><button class="btn" id="w6-2p64" type="button">2⁶⁴ valeurs</button><button class="btn pri" id="w6-sim" type="button">Simuler 2 000 tirages</button></div>' +
+        '<p class="verdict" id="w6-simmsg" aria-live="polite"></p><div id="w6-chart-wrap"><svg id="w6-chart" viewBox="0 0 600 260" style="width:100%;max-width:640px;height:auto"></svg></div>' +
         '<div class="dwrap"><table class="dt"><thead><tr><th>Élèves</th><th>23</th><th>24</th><th>36</th><th>48</th></tr></thead><tbody><tr><td>P(au moins deux dates égales)</td>' + [23, 24, 36, 48].map(k => '<td class="m">' + fmt(100 * pColl(k, 365), 1) + ' %</td>').join('') + '</tr></tbody></table></div>' +
-        '<p class="verdict warn"><b>En informatique :</b> même avec un grand tableau, les collisions sont inévitables et arrivent très tôt. Avec 2⁶⁴ valeurs possibles, il faut de l\'ordre de 5 milliards de clés pour atteindre 50 %.</p>';
+        '<p class="verdict warn"><b>En informatique :</b> même avec un grand tableau, les collisions sont inévitables et arrivent très tôt (dès environ 1,18 × √N clés). Avec 2⁶⁴ valeurs possibles, il faut de l\'ordre de 5 milliards de clés pour atteindre 50 %. C\'est pourquoi une table de hachage doit <b>gérer</b> les collisions au lieu d\'espérer les éviter.</p>';
       const NI = $('#w6-N'), nI = $('#w6-n');
-      NI.value = S.N < 1e9 ? fmtN(S.N) : sci(S.N); nI.value = S.n < 1e9 ? fmtN(S.n) : sci(S.n);
-      const upd = (keep) => {
-        if (!keep) { NI.value = S.N < 1e9 ? fmtN(S.N) : sci(S.N); nI.value = S.n < 1e9 ? fmtN(S.n) : sci(S.n); }
+      const show = v => v < 1e9 ? fmtN(v) : sci(v);
+      const upd = keep => {
+        if (!keep) { NI.value = show(S.N); nI.value = show(S.n); }
         const xmax = Math.max(10, Math.ceil(3 * Math.sqrt(S.N))), pts = [];
         for (let i = 0; i <= 80; i++) { const x = Math.max(1, Math.round(xmax * i / 80)); pts.push([x, 100 * pColl(x, S.N)]); }
         const p = pColl(S.n, S.N), n5 = n50(S.N);
-        drawAnnivChart($('#w6-chart'), pts, S.n, p, n5, xmax);
+        drawAnnivChart($('#w6-chart'), pts, S.n, p, xmax);
         const sim = $('#w6-simmsg');
-        sim.className = 'verdict'; sim.innerHTML = 'Pour n = ' + (S.n < 1e9 ? fmtN(S.n) : sci(S.n)) + ' et N = ' + (S.N < 1e9 ? fmtN(S.N) : sci(S.N)) + ' : <b>' + fmt(100 * p, p < 0.001 ? 6 : 1) + ' %</b> de chances d\'avoir un doublon. 50 % atteints dès n ≈ ' + sci(n5) + ' (≈ 1,18 × √N).';
+        sim.className = 'verdict'; sim.innerHTML = 'Pour n = ' + show(S.n) + ' et N = ' + show(S.N) + ' : <b>' + fmt(100 * p, p < 0.001 ? 6 : 1) + ' %</b> de chances d\'avoir un doublon. 50 % atteints dès n ≈ ' + sci(n5) + ' (≈ 1,18 × √N).';
       };
-      NI.addEventListener('input', () => { const v = Number(NI.value.replace(/\s| /g, '').replace(',', '.')); if (isFinite(v) && v >= 2) { S.N = v; upd(true); } });
-      nI.addEventListener('input', () => { const v = Number(nI.value.replace(/\s| /g, '').replace(',', '.')); if (isFinite(v) && v >= 1) { S.n = Math.round(v); upd(true); } });
+      const rd = s => Number(String(s).replace(/\s/g, '').replace(',', '.'));
+      NI.addEventListener('input', () => { const v = rd(NI.value); if (isFinite(v) && v >= 2) { S.N = v; upd(true); } });
+      nI.addEventListener('input', () => { const v = rd(nI.value); if (isFinite(v) && v >= 1) { S.n = Math.round(v); upd(true); } });
+      NI.addEventListener('blur', () => upd()); nI.addEventListener('blur', () => upd());
       $('#w6-365').addEventListener('click', () => { S.N = 365; S.n = 23; upd(); });
       $('#w6-2p20').addEventListener('click', () => { S.N = 1048576; S.n = 1206; upd(); });
       $('#w6-2p64').addEventListener('click', () => { S.N = Math.pow(2, 64); S.n = 5.1e9; upd(); });
@@ -1111,60 +1265,58 @@ function mountW6(root) {
       upd();
     } else if (S.sv === 'mers') {
       B.innerHTML = '<h3>Hash d\'un entier</h3><p>Le hash d\'un entier est lui-même tant qu\'il est dans ]−(2⁶¹ − 1), 2⁶¹ − 1[. Sinon, Python applique le modulo <b>M₆₁ = 2⁶¹ − 1</b>, le 9ᵉ nombre premier de Mersenne.</p>' +
-        '<div class="opts"><label class="fld"><span>hash(</span><input type="text" id="w6-int" class="mono" style="width:240px" value="2305843009213693952"></label></div><div class="files"><button class="btn" data-int="2305843009213693951" type="button">2⁶¹−1</button><button class="btn" data-int="2305843009213693952" type="button">2⁶¹</button><button class="btn" data-int="-1" type="button">−1</button><button class="btn" data-int="100000000000000000000" type="button">10²⁰</button></div><p class="verdict" id="w6-intmsg"></p>' +
+        '<div class="opts"><label class="fld"><span>hash(n) avec n =</span><input type="text" id="w6-int" class="mono wide" value="2305843009213693952"></label></div><div class="files"><button class="btn" data-int="2305843009213693951" type="button">2⁶¹−1</button><button class="btn" data-int="2305843009213693952" type="button">2⁶¹</button><button class="btn" data-int="-1" type="button">−1</button><button class="btn" data-int="100000000000000000000" type="button">10²⁰</button></div><p class="verdict" id="w6-intmsg" aria-live="polite"></p>' +
         '<h3>Le modulo sans division</h3><p>Une division entière coûte 30 à 80 cycles d\'horloge. Avec 2<sup>p</sup> − 1 on remplace la division par un décalage de bits et un ET logique : <code>X mod (2^p − 1) ≡ (X ≫ p) + (X &amp; (2^p − 1))</code>.</p>' +
-        '<div class="opts"><label class="fld"><span>X</span><input type="text" id="w6-big" class="mono" style="width:180px" value="53"></label><label class="fld"><span>p</span><input type="text" id="w6-p" class="mono" style="width:70px" value="4"></label></div><div id="w6-mers"></div>';
-      const parseBig = s => { const t = String(s).trim().replace(/[\s ]/g, ''); return /^[+-]?\d{1,60}$/.test(t) ? BigInt(t) : null; };
+        '<div class="opts"><label class="fld"><span>X</span><input type="text" id="w6-big" class="mono" value="53"></label><label class="fld"><span>p</span><input type="text" id="w6-p" class="mono" style="width:70px" value="4"></label></div><div id="w6-mers"></div>';
+      const parseBig = s => { const t = String(s).trim().replace(/\s/g, ''); return /^[+-]?\d{1,60}$/.test(t) ? BigInt(t) : null; };
       const intUpd = () => {
         const nI = parseBig($('#w6-int').value), m = $('#w6-intmsg');
-        if (nI === null) { m.className = 'verdict no'; m.textContent = 'Saisis un entier.'; return; }
+        if (nI === null) { m.className = 'verdict no'; m.textContent = 'Saisissez un entier.'; return; }
         const a = nI < 0n ? -nI : nI, hh = pyInt(nI);
-        m.className = 'verdict'; m.innerHTML = '<code>hash(' + esc(nI) + ')</code> = <b>' + hh + '</b><br>' + (a < P61 ? (nI === -1n ? 'Cas particulier : hash(−1) = −2.' : 'Dans l\'intervalle : le hash est l\'entier lui-même.') : '|n| ≥ 2⁶¹ − 1 : on applique le modulo 2⁶¹ − 1 = ' + P61 + '.');
+        m.className = 'verdict'; m.innerHTML = '<code>hash(' + esc(nI) + ')</code> = <b>' + hh + '</b><br>' + (a < P61 ? (nI === -1n ? 'Cas particulier : hash(−1) = −2, car −1 est réservé comme code d\'erreur.' : 'Dans l\'intervalle : le hash est l\'entier lui-même.') : '|n| ≥ 2⁶¹ − 1 : on applique le modulo 2⁶¹ − 1 = ' + P61 + '.');
       };
       $('#w6-int').addEventListener('input', intUpd);
       root.querySelectorAll('[data-int]').forEach(b => b.addEventListener('click', () => { $('#w6-int').value = b.dataset.int; intUpd(); }));
       const mersUpd = () => {
         const X = parseBig($('#w6-big').value), pv = parseInt($('#w6-p').value, 10);
         const V = $('#w6-mers');
-        if (X === null || X < 0n || !(pv >= 2 && pv <= 61)) { V.innerHTML = '<p class="verdict no">Saisis X ≥ 0 et 2 ≤ p ≤ 61.</p>'; return; }
+        if (X === null || X < 0n || !(pv >= 2 && pv <= 61)) { V.innerHTML = '<p class="verdict no">Saisissez X ≥ 0 et 2 ≤ p ≤ 61.</p>'; return; }
         const P = BigInt(pv), M = (1n << P) - 1n;
         const q = X >> P, r = X & M;
         const bs = v => v.toString(2);
         let h = '<div class="dwrap"><table class="dt"><thead><tr><th>X</th><th>quotient X ≫ p</th><th>reste X & (2^p − 1)</th></tr></thead><tbody><tr><td class="m">' + X + ' = (' + bs(X) + ')₂</td><td class="m">(' + bs(q) + ')₂ = ' + q + '</td><td class="m">(' + bs(r).padStart(pv, '0') + ')₂ = ' + r + '</td></tr></tbody></table></div>';
-        h += '<h4>Cas particulier : modulo 2^p − 1 = ' + M + (isPrime(pv) ? ' <span class="chip on" style="font-size:11px">premier de Mersenne</span>' : '') + '</h4><p class="small">Comme 2^p ≡ 1 (mod 2^p − 1), on écrit X = H·2^p + L avec H = X ≫ p et L = X & (2^p − 1). Donc X ≡ H + L (mod 2^p − 1).</p>';
+        h += '<h4>Cas particulier : modulo 2^p − 1 = ' + M + (isPrime(pv) ? ' <span class="chip on" style="font-size:11px">exposant premier</span>' : '') + '</h4><p class="small">Comme 2^p ≡ 1 (mod 2^p − 1), on écrit X = H·2^p + L avec H = X ≫ p et L = X & (2^p − 1). Donc X ≡ H + L (mod 2^p − 1). On répète tant que le résultat dépasse 2^p − 1.</p>';
         let cur = X, rows = '', it = 0;
-        while (cur >= M && it < 80) { const H = cur >> P, L = cur & M, s = H + L; rows += '<tr><td class="m">' + bs(cur) + '</td><td class="m">H = ' + bs(H) + ' (' + H + ')</td><td class="m">L = ' + bs(L).padStart(pv, '0') + ' (' + L + ')</td><td class="m"><b>' + s + '</b></td></tr>'; cur = s; it++; }
-        let res = cur === M ? 0n : cur;
-        h += '<div class="dwrap"><table class="dt"><thead><tr><th>X (binaire)</th><th>H = X ≫ p</th><th>L = X & M</th><th>H + L</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4">X < 2^p − 1 : déjà réduit.</td></tr>') + '</tbody></table></div>';
-        h += '<p class="verdict ' + (res === X % M ? 'yes' : 'no') + '">Résultat : X mod (2^' + pv + ' − 1) = <b>' + res + '</b>' + (cur === M ? ' (H + L = 2^p − 1 vaut 0 modulo M)' : '') + '. Division classique : ' + (X % M) + '. ' + (it ? it + ' addition' + (it > 1 ? 's' : '') + ' à la place d\'une division.' : '') + '</p>';
+        while (cur > M && it < 80) { const H = cur >> P, L = cur & M, s = H + L; rows += '<tr><td class="m">' + bs(cur) + '</td><td class="m">H = ' + bs(H) + ' (' + H + ')</td><td class="m">L = ' + bs(L).padStart(pv, '0') + ' (' + L + ')</td><td class="m"><b>' + s + '</b></td></tr>'; cur = s; it++; }
+        const res = cur === M ? 0n : cur;
+        h += '<div class="dwrap"><table class="dt"><thead><tr><th>X (binaire)</th><th>H = X ≫ p</th><th>L = X & M</th><th>H + L</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4">X ≤ 2^p − 1 : déjà réduit.</td></tr>') + '</tbody></table></div>';
+        h += '<p class="verdict ' + (res === X % M ? 'yes' : 'no') + '">Résultat : X mod (2^' + pv + ' − 1) = <b>' + res + '</b>' + (cur === M ? ' (le résultat 2^p − 1 vaut 0 modulo M)' : '') + '. Division classique : ' + (X % M) + '. ' + (it ? it + ' addition' + (it > 1 ? 's' : '') + ' à la place d\'une division.' : '') + '</p>';
         V.innerHTML = h;
       };
       $('#w6-big').addEventListener('input', mersUpd); $('#w6-p').addEventListener('input', mersUpd);
       intUpd(); mersUpd();
     } else if (S.sv === 'inv') {
       B.innerHTML = '<h3>hash d\'un flottant</h3><p>Deux nombres égaux ont le même hash (1 et 1.0). Un flottant non entier p/q est haché par <code>p × q⁻¹ (mod 2⁶¹ − 1)</code>, où q⁻¹ est l\'inverse modulaire de q.</p>' +
-        '<div class="opts"><label class="fld"><span>x =</span><input type="text" id="w6-x" class="mono" style="width:140px" value="0.375"></label></div><p class="verdict" id="w6-xmsg"></p>' +
-        '<h3>Inverse modulaire en petit</h3><p>L\'inverse de q modulo m est l\'unique entier q⁻¹ tel que q × q⁻¹ ≡ 1 (mod m). On cherche à la main pour un petit modulo.</p>' +
+        '<div class="opts"><label class="fld"><span>x =</span><input type="text" id="w6-x" class="mono" value="0.375"></label></div><p class="verdict" id="w6-xmsg" aria-live="polite"></p>' +
+        '<h3>Inverse modulaire en petit</h3><p>L\'inverse de q modulo m est l\'unique entier q⁻¹ tel que q × q⁻¹ ≡ 1 (mod m). On le cherche à la main pour un petit modulo, en essayant les multiples de q.</p>' +
         '<div class="opts"><label class="fld"><span>q</span><input type="text" id="w6-q" class="mono" style="width:80px" value="8"></label><label class="fld"><span>m</span><input type="text" id="w6-m" class="mono" style="width:80px" value="11"></label><label class="fld"><span>p</span><input type="text" id="w6-p2" class="mono" style="width:80px" value="3"></label></div><div id="w6-inv"></div>';
       const upd = () => {
         const x = parseFloat($('#w6-x').value.replace(',', '.')), xm = $('#w6-xmsg');
-        if (!isFinite(x)) { xm.className = 'verdict no'; xm.textContent = 'Saisis un nombre décimal fini.'; return; }
-        if (Number.isInteger(x)) { const hh = pyInt(BigInt(x)); xm.className = 'verdict yes'; xm.innerHTML = '<b>' + x + '</b> est égal à l\'entier ' + x + ' : <code>hash(' + x + ') = hash(' + x + '.0) = ' + hh + '</code>.'; }
+        if (!isFinite(x)) { xm.className = 'verdict no'; xm.textContent = 'Saisissez un nombre décimal fini.'; }
+        else if (Number.isInteger(x)) { const hh = pyInt(BigInt(x)); xm.className = 'verdict yes'; xm.innerHTML = '<b>' + x + '</b> est égal à l\'entier ' + x + ' : <code>hash(' + x + ') = hash(' + x + '.0) = ' + hh + '</code>.'; }
         else {
-          const dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, Math.abs(x)); const bits = dv.getBigUint64(0);
-          const e = Number((bits >> 52n) & 0x7ffn), f = bits & ((1n << 52n) - 1n); let Mn = e === 0 ? f : f | (1n << 52n), k = (e === 0 ? 1074 : 1075 - e);
-          while (Mn % 2n === 0n && k > 0) { Mn /= 2n; k--; }
+          const { M: Mn, k } = fracParts(x);
           const Q = 1n << BigInt(k), inv = modInv(Q, P61), neg = x < 0;
           let hh = (Mn * inv) % P61; if (neg) hh = -hh; if (hh === -1n) hh = -2n;
           xm.className = 'verdict'; xm.innerHTML = x + ' = ' + (neg ? '−' : '') + Mn + ' / ' + Q + '<br>q⁻¹ = ' + Q + '⁻¹ = <b>' + inv + '</b> (mod 2⁶¹ − 1)<br><code>hash(' + x + ') = ' + (neg ? '−(' : '') + Mn + ' × q⁻¹ mod M₆₁' + (neg ? ')' : '') + ' = <b>' + hh + '</b></code>';
         }
         const Q = BigInt(Math.round(parseFloat($('#w6-q').value) || 0)), Mm = BigInt(Math.round(parseFloat($('#w6-m').value) || 0)), Pp = BigInt(Math.round(parseFloat($('#w6-p2').value) || 0));
         const V = $('#w6-inv');
-        if (Mm < 2n || Mm > 200n || Q < 1n) { V.innerHTML = '<p class="verdict no">Choisis 2 ≤ m ≤ 200 et q ≥ 1.</p>'; return; }
-        let h = '<h4>Exemple p/q dans le monde modulo m</h4><p class="small">Tous les nombres sont des restes de division par m (de 0 à m − 1). On cherche q⁻¹ tel que q × q⁻¹ ≡ 1 (mod m) en essayant les multiples de q.</p>';
+        if (Mm < 2n || Mm > 200n || Q < 1n) { V.innerHTML = '<p class="verdict no">Choisissez 2 ≤ m ≤ 200 et q ≥ 1.</p>'; return; }
+        let h = '<h4>Exemple p/q dans le monde modulo m</h4><p class="small">Tous les nombres sont des restes de division par m (de 0 à m − 1).</p>';
         const rows = []; let found = null; const qm = Q % Mm;
-        for (let t = 1n; t < Mm; t++) { const pr = qm * t, rr = pr % Mm; rows.push([t, pr, rr]); if (rr === 1n) { found = t; break; } }
-        h += '<div class="dwrap"><table class="dt"><thead><tr><th>t</th><th>q × t</th><th>(q × t) mod m</th></tr></thead><tbody>' + rows.map(([t, pr, rr]) => '<tr style="' + (rr === 1n ? 'background:rgba(30,122,46,.12);font-weight:600' : '') + '"><td>' + t + '</td><td>' + Q + ' × ' + t + ' = ' + (Q * t) + '</td><td>' + rr + '</td></tr>').join('') + '</tbody></table></div>';
+        for (let t = 1n; t < Mm; t++) { const pr = qm * t, rr = pr % Mm; rows.push([t, rr]); if (rr === 1n) { found = t; break; } }
+        h += '<div class="dwrap"><table class="dt"><thead><tr><th>t</th><th>q × t</th><th>(q × t) mod m</th></tr></thead><tbody>' + rows.map(([t, rr]) => '<tr style="' + (rr === 1n ? 'background:rgba(30,122,46,.12);font-weight:600' : '') + '"><td>' + t + '</td><td>' + Q + ' × ' + t + ' = ' + (Q * t) + '</td><td>' + rr + '</td></tr>').join('') + '</tbody></table></div>';
         if (found !== null) { const r2 = (Pp * found) % Mm; h += '<p class="verdict yes">L\'inverse modulaire de ' + Q + ' pour (mod ' + Mm + ') est <b>' + found + '</b>, car ' + Q + ' × ' + found + ' ≡ 1. Ici p/q = ' + Pp + '/' + Q + ' devient ' + Pp + ' × ' + found + ' = ' + (Pp * found) + ' ≡ <b>' + r2 + '</b> (mod ' + Mm + ').</p>'; }
         else h += '<p class="verdict no">' + Q + ' n\'a pas d\'inverse modulo ' + Mm + ' : q et m ont un diviseur commun. Avec M₆₁ premier, tout dénominateur est inversible.</p>';
         V.innerHTML = h;
@@ -1173,11 +1325,12 @@ function mountW6(root) {
     } else {
       B.innerHTML = '<h3>Salage aléatoire</h3><p><code>hash("bonjour") = f("bonjour", salt)</code>. Avant le calcul, Python ajoute une graine secrète tirée au démarrage : deux exécutions donnent deux hashs différents pour une même chaîne.</p>' +
         '<div class="opts"><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w6-salted" checked> Salage actif</label><button class="btn" id="w6-newrun" type="button">Nouvelle exécution de Python</button></div><p class="mono small" id="w6-saltv"></p>' +
-        '<h3>Effet avalanche</h3><p>Une très petite modification de la clé doit donner un hash complètement différent.</p>' +
+        '<h3>Effet avalanche</h3><p>Une très petite modification de la clé doit donner un hash complètement différent. Modifiez une lettre et regardez les bits qui changent.</p>' +
         '<div class="opts"><label class="fld"><span>s₁</span><input type="text" id="w6-s1" class="mono" value="bonjour" autocomplete="off" spellcheck="false"></label><label class="fld"><span>s₂</span><input type="text" id="w6-s2" class="mono" value="bonjouR" autocomplete="off" spellcheck="false"></label></div><div id="w6-str"></div>' +
         '<h3>Attaque Hash DoS</h3><p>Un attaquant envoie des milliers de clés conçues pour entrer en collision : l\'accès passe de O(1) à O(N), et l\'insertion de N clés à O(N²).</p>' +
-        '<div class="opts"><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w6-dsalt"> Le serveur utilise un salage aléatoire</label></div><div id="w6-dsl"></div><div id="w6-dos"></div>';
+        '<div class="opts"><label class="fld" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="w6-dsalt"> Le serveur utilise un salage aléatoire</label><button class="btn" id="w6-dosredo" type="button">Relancer la simulation</button></div><div id="w6-dos"></div>';
       let salt = randSalt();
+      const rs = {}; const randSaltStable = i => rs[i] || (rs[i] = randSalt());
       const drawBits = (hh, ref) => '<div style="display:grid;grid-template-columns:repeat(32,1fr);gap:2px;max-width:460px">' + bin64(hh).split('').map((b, i) => { const diff = ref && bin64(ref)[i] !== b; return '<span title="bit ' + (63 - i) + '" style="aspect-ratio:1;display:grid;place-items:center;font:10px var(--font-mono);border-radius:2px;border:1px solid ' + (diff ? 'var(--bad)' : 'var(--line)') + ';background:' + (diff ? 'rgba(192,40,31,.15)' : b === '1' ? 'var(--accent-soft)' : '#fff') + '">' + b + '</span>'; }).join('') + '</div>';
       const updStr = () => {
         const salted = $('#w6-salted').checked;
@@ -1188,9 +1341,10 @@ function mountW6(root) {
         let diff = 0; const b1 = bin64(h1), b2 = bin64(h2); for (let i = 0; i < 64; i++) if (b1[i] !== b2[i]) diff++;
         $('#w6-str').innerHTML = '<h4>Salage : le même mot, trois exécutions de Python</h4><div class="dwrap"><table class="dt"><thead><tr><th>Exécution</th><th>sel</th><th>hash("' + esc(s1) + '")</th></tr></thead><tbody>' + [0, 1, 2].map(i => { const sl = i === 0 ? saltUse : (salted ? randSaltStable(i) : 0n); return '<tr><td>' + (i === 0 ? 'courante' : 'autre #' + i) + '</td><td class="m">' + (salted ? hex64(sl) : '—') + '</td><td class="m">' + strHash64(s1, sl) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small">À l\'intérieur d\'une même exécution, le hash d\'une chaîne reste identique.</p>' +
           '<h4 style="margin-top:16px">Effet avalanche : « ' + esc(s1) + ' » et « ' + esc(s2) + ' »</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" class="opts"><div><p class="small" style="margin:0 0 4px">s₁ : <span class="mono">' + hex64(h1) + '</span></p>' + drawBits(h1) + '</div><div><p class="small" style="margin:0 0 4px">s₂ : <span class="mono">' + hex64(h2) + '</span></p>' + drawBits(h2, h1) + '</div></div><p class="verdict ' + (s1 === s2 ? 'warn' : 'yes') + '"><b>' + diff + ' bits sur 64</b> diffèrent' + (s1 === s2 ? ' (chaînes identiques)' : ' : une modification minime change environ la moitié des bits') + '. Les bits en rouge sont ceux qui diffèrent de s₁.</p>';
-        // Hash DoS
+      };
+      const updDos = () => {
         const dsSalt = $('#w6-dsalt').checked, dsN = 2000, m = 1024;
-        const xs = [], ys = [], zs = [], ws = [];
+        const ys = [], zs = [], ws = [], xs = [];
         const cnt = new Array(m).fill(0), cntS = new Array(m).fill(0);
         let c1 = 0, c2 = 0, c3 = 0;
         for (let i = 1; i <= dsN; i++) {
@@ -1199,28 +1353,28 @@ function mountW6(root) {
           const b2 = dsSalt ? Math.floor(Math.random() * m) : 0; c3 += cntS[b2] + 1; cntS[b2]++;
           if (i % 30 === 0 || i === dsN) { xs.push(i); ys.push([i, c1]); zs.push([i, c2]); ws.push([i, c3]); }
         }
-        $('#w6-dos').innerHTML = '<svg id="w6-dos-ch" viewBox="0 0 600 250" style="width:100%;max-width:640px;height:auto"></svg><p class="verdict ' + (dsSalt ? 'yes' : 'no') + '">Clés ordinaires : <b>' + sci(c1) + '</b> comparaisons. Clés conçues ' + (dsSalt ? 'contre une fonction salée : <b>' + sci(c3) + '</b> (le salage les disperse).' : 'sans salage : <b>' + sci(c2) + '</b>, soit ' + fmt(c2 / c1, 0) + ' fois plus (0 + 1 + … + N = O(N²)).') + '</p><p class="small">Le 28 décembre 2011, au congrès 28C3, A. Klink et J. Wälde dévoilent cette vulnérabilité touchant Python, PHP, Java, Ruby. Riposte de Python (3.3+) : un <b>salage aléatoire</b> au démarrage et, depuis 3.4, <b>SipHash</b>, un hachage rapide et résistant aux collisions forcées.</p>';
+        $('#w6-dos').innerHTML = '<svg id="w6-dos-ch" viewBox="0 0 600 250" style="width:100%;max-width:640px;height:auto"></svg><p class="verdict ' + (dsSalt ? 'yes' : 'no') + '">Clés ordinaires : <b>' + sci(c1) + '</b> comparaisons. Clés conçues ' + (dsSalt ? 'contre une fonction salée : <b>' + sci(c3) + '</b> (le salage les disperse : l\'attaquant ne sait plus lesquelles entrent en collision).' : 'sans salage : <b>' + sci(c2) + '</b>, soit ' + fmt(c2 / c1, 0) + ' fois plus (0 + 1 + … + N = O(N²)).') + '</p><p class="small">Le 28 décembre 2011, au congrès 28C3, A. Klink et J. Wälde dévoilent cette vulnérabilité touchant Python, PHP, Java, Ruby. Riposte de Python (3.3+) : un <b>salage aléatoire</b> au démarrage et, depuis 3.4, <b>SipHash</b>, un hachage rapide et résistant aux collisions forcées.</p>';
         drawDosChart($('#w6-dos-ch'), xs, ys, zs, ws);
       };
-      const _rs = {}; const randSaltStable = i => _rs[i] || (_rs[i] = randSalt());
       $('#w6-salted').addEventListener('change', updStr);
       $('#w6-newrun').addEventListener('click', () => { salt = randSalt(); updStr(); });
       $('#w6-s1').addEventListener('input', updStr); $('#w6-s2').addEventListener('input', updStr);
-      $('#w6-dsalt').addEventListener('change', updStr);
-      updStr();
+      $('#w6-dsalt').addEventListener('change', updDos);
+      $('#w6-dosredo').addEventListener('click', updDos);
+      updStr(); updDos();
     }
   }
-  // graphiques
-  function drawAnnivChart(svg, pts, n, p, n5, xmax) {
+  function drawAnnivChart(svg, pts, n, p, xmax) {
     const W = 600, H = 260, L = 46, R = 12, T = 16, B = 36;
     const X = x => L + x / xmax * (W - L - R), Y = y => H - B - y / 100 * (H - B - T);
     let s = '';
     for (let v = 0; v <= 100; v += 20) { const y = Y(v); s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#e8e8ee"/><text x="' + (L - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10.5" fill="#6a6a78">' + v + '</text>'; }
-    for (let i = 0; i <= 6; i++) { const x = X(xmax * i / 6); s += '<line x1="' + x + '" y1="' + T + '" x2="' + x + '" y2="' + (H - B) + '" stroke="#f0f0f4"/><text x="' + x + '" y="' + (H - B + 14) + '" text-anchor="middle" font-size="10.5" fill="#6a6a78">' + fmtN(Math.round(xmax * i / 6)) + '</text>'; }
+    for (let i = 0; i <= 6; i++) { const x = X(xmax * i / 6); s += '<line x1="' + x + '" y1="' + T + '" x2="' + x + '" y2="' + (H - B) + '" stroke="#f0f0f4"/><text x="' + x + '" y="' + (H - B + 14) + '" text-anchor="middle" font-size="10.5" fill="#6a6a78">' + sci(xmax * i / 6, 1) + '</text>'; }
     s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#55555f"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#55555f"/>';
-    s += '<polyline fill="none" stroke="#6557d2" stroke-width="2" points="' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>';
-    s += '<circle cx="' + X(clamp(n, 0, xmax)) + '" cy="' + Y(100 * p) + '" r="4.5" fill="#d93a2b" stroke="#fff" stroke-width="1.5"/>';
-    s += '<text x="' + X(clamp(n, 0, xmax)) + '" y="' + (Y(100 * p) - 9) + '" text-anchor="end" font-size="11" fill="#1f1f28">n = ' + fmtN(n) + '</text>';
+    s += '<polyline fill="none" stroke="#6557d2" stroke-width="2" points="' + pts.map(q => X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join(' ') + '"/>';
+    const nx = clamp(n, 0, xmax);
+    s += '<circle cx="' + X(nx) + '" cy="' + Y(100 * p) + '" r="4.5" fill="#d93a2b" stroke="#fff" stroke-width="1.5"/>';
+    s += '<text x="' + X(nx) + '" y="' + (Y(100 * p) - 9) + '" text-anchor="' + (nx > xmax * 0.6 ? 'end' : 'start') + '" font-size="11" fill="#1f1f28">n = ' + sci(n, 1) + '</text>';
     s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11.5" fill="#1f1f28">n (nombre de clés)</text>';
     s += '<text transform="translate(12 ' + ((T + H - B) / 2) + ') rotate(-90)" text-anchor="middle" font-size="11.5" fill="#1f1f28">probabilité (%)</text>';
     svg.innerHTML = s;
@@ -1232,6 +1386,7 @@ function mountW6(root) {
     let s = '';
     for (let i = 0; i <= 4; i++) { const y = Y(ymax * i / 4); s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#e8e8ee"/><text x="' + (L - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10.5" fill="#6a6a78">' + sci(ymax * i / 4, 1) + '</text>'; }
     s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#55555f"/>';
+    s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11.5" fill="#1f1f28">nombre de clés insérées</text>';
     [ys, zs, ws].forEach((arr, i) => { const col = ['#2e8b57', '#d93a2b', '#6557d2'][i]; s += '<polyline fill="none" stroke="' + col + '" stroke-width="2"' + (i === 2 ? ' stroke-dasharray="6 4"' : '') + ' points="' + arr.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"/>'; });
     ['clés ordinaires', 'clés conçues, sans salage', 'clés conçues, avec salage'].forEach((name, i) => { const y = T + 10 + i * 15; s += '<line x1="' + (L + 10) + '" y1="' + y + '" x2="' + (L + 26) + '" y2="' + y + '" stroke="' + ['#2e8b57', '#d93a2b', '#6557d2'][i] + '" stroke-width="2"/><text x="' + (L + 32) + '" y="' + (y + 3.5) + '" font-size="11" fill="#1f1f28">' + name + '</text>'; });
     svg.innerHTML = s;
@@ -1239,21 +1394,21 @@ function mountW6(root) {
   render();
 }
 WORKSHOPS.push({ id: 'w6', title: 'Fonction hash', hint: 'Explorez le paradoxe des anniversaires, le hash des entiers (Mersenne), des flottants (inverse modulaire) et des chaînes (salage, avalanche, Hash DoS).',
-  mount: mountW6, reset: () => { Object.assign(W6, { sv: 'anniv', N: 365, n: 23, pexp: 4, x: '0.375', q: '8', m: '11', p: '3', s1: 'bonjour', s2: 'bonjouR', salted: true, dsN: 2000, dsSalt: false }); } });
+  mount: mountW6, reset: () => { Object.assign(W6, { sv: 'anniv', N: 365, n: 23, dsSalt: false }); } });
 
 /* ================= Atelier 7 : Bonne fonction ================= */
-const W7 = { sv: 'pois', N: 1000, M: 1000, src: 'rand', salt: 0 };
+const W7 = { sv: 'pois', N: 1000, M: 1000, src: 'rand', salt: 0, s: 4, K: 6, N1: 12, N2: 11 };
+const SRC_DESC = { rand: '<code>random.randrange(0, N)</code> : un tirage uniforme, la référence théorique.', hash: 'Hash de Python simulé : un mélange de bits (effet avalanche) suivi d\'un modulo N.', bad: 'Mauvaise fonction : les clés sont les multiples de 4 et la case est <code>clé mod N</code>.' };
 function mountW7(root) {
-  W7.salt = (Math.random() * 4294967296) >>> 0;
+  if (!W7.salt) W7.salt = (Math.random() * 4294967296) >>> 0;
   root.innerHTML = '<h2>Bonne fonction de hachage</h2><p>Les collisions sont inévitables. L\'objectif est de <b>mélanger pour espacer</b> : chaque case a la même probabilité d\'être choisie, et une infime variation de la clé envoie le hash à l\'autre bout du tableau.</p>' +
     '<div id="w7-seg"></div><div id="w7-body"></div>';
   const S = W7;
   function render() {
-    $('#w7-seg').innerHTML = '';
-    $('#w7-seg').append(chipsRow([['pois', 'Remplissage'], ['prime', 'N premier']], S.sv, v => { S.sv = v; render(); }, 'Thème'));
+    setChips('#w7-seg', [['pois', 'Remplissage'], ['prime', 'N premier']], S.sv, v => { S.sv = v; render(); }, 'Thème');
     const B = $('#w7-body');
     if (S.sv === 'pois') {
-      B.innerHTML = '<h3>Le problème du remplissage</h3><p>N tiroirs, M fiches. Soit X<sub>i</sub> le nombre de fiches du tiroir i. Comme ΣX<sub>i</sub> = M, la linéarité de l\'espérance donne <code>E[X<sub>i</sub>] = M / N = α</code>.</p>' +
+      B.innerHTML = '<h3>Le problème du remplissage</h3><p>N tiroirs, M fiches. Soit X<sub>i</sub> le nombre de fiches du tiroir i. Comme ΣX<sub>i</sub> = M, la linéarité de l\'espérance donne <code>E[X<sub>i</sub>] = M / N = α</code>. Changez la source des clés pour voir ce qu\'est une bonne (ou une mauvaise) répartition.</p>' +
         '<div class="opts"><label class="fld"><span>N (tiroirs)</span><input type="text" id="w7-N" class="mono" style="width:120px"></label><label class="fld"><span>M (fiches)</span><input type="text" id="w7-M" class="mono" style="width:120px"></label></div>' +
         '<div class="opts"><div class="fld"><span>Source</span><div id="w7-src"></div></div><button class="btn pri" id="w7-redo" type="button">Relancer le tirage</button><button class="btn" id="w7-course" type="button">Données du cours</button></div>' +
         '<p class="small" id="w7-srcd"></p><div class="verdict goal" id="w7-alpha"></div>' +
@@ -1262,63 +1417,79 @@ function mountW7(root) {
       const NI = $('#w7-N'), MI = $('#w7-M');
       const upd = () => {
         NI.value = fmtN(S.N); MI.value = fmtN(S.M);
+        setChips('#w7-src', [['rand', 'randrange'], ['hash', 'hash (simulé)'], ['bad', 'multiples de 4']], S.src, v => { S.src = v; upd(); }, 'Source');
+        $('#w7-srcd').innerHTML = SRC_DESC[S.src];
         const r = sampleCounts(S.N, S.M, S.src, S.salt);
         const a = S.M / S.N;
         $('#w7-alpha').innerHTML = 'α = M / N = <b>' + fmt(a, 3) + '</b>';
         const kmax = Math.min(14, Math.max(5, r.mx, Math.ceil(a + 4 * Math.sqrt(a) + 2)));
         const labels = [], mes = [], po = [];
         for (let k = 0; k <= kmax; k++) { labels.push(String(k)); mes.push(r.eff[k] || 0); po.push(POIS(k, a) * S.N); }
-        $('#w7-stats').innerHTML = stats([['Moyenne mesurée', fmt(r.mean, 4)], ['Variance mesurée', fmt(r.vari, 4) + (S.src === 'bad' ? '' : ' (Poisson : ' + fmt(a, 3) + ')')], ['Tiroirs vides (mesuré)', fmt(100 * r.empty / S.N, 2) + ' %'], ['Tiroirs vides (e⁻ᵅ)', fmt(100 * Math.exp(-a), 2) + ' %'], ['Plus gros tiroir', r.mx + ' fiches']]);
+        $('#w7-stats').innerHTML = ''; $('#w7-stats').append(stats([['Moyenne mesurée', fmt(r.mean, 4)], ['Variance mesurée', fmt(r.vari, 4) + (S.src === 'bad' ? '' : ' (Poisson : ' + fmt(a, 3) + ')')], ['Tiroirs vides (mesuré)', fmt(100 * r.empty / S.N, 2) + ' %'], ['Tiroirs vides (e⁻ᵅ)', fmt(100 * Math.exp(-a), 2) + ' %'], ['Plus gros tiroir', r.mx + ' fiches']]));
         $('#w7-tbl').innerHTML = '<h3>Nombre de tiroirs contenant exactement k fiches</h3><div class="dwrap"><table class="dt"><thead><tr><th>k</th><th>Effectif mesuré</th><th>Loi de Poisson</th><th>Binomiale (M, 1/N)</th></tr></thead><tbody>' + labels.map((l, k) => '<tr><td>' + k + '</td><td class="m">' + fmtN(mes[k]) + '</td><td class="m">' + fmtN(Math.round(po[k])) + '</td><td class="m">' + fmtN(Math.round(binomial(k, S.M, S.N) * S.N)) + '</td></tr>').join('') + '</tbody></table></div>' +
           '<h3 style="margin-top:16px">Mesures du cours : N = 2²⁰ tiroirs, M = 424 579 mots</h3><div class="dwrap"><table class="dt"><thead><tr><th>k</th><th>randrange</th><th>hash de Python</th><th>Poisson</th></tr></thead><tbody>' + [0, 1, 2, 3, 4, 5, 6].map(k => '<tr><td>' + k + '</td><td class="m">' + fmtN(COURS_POISSON.rand[k]) + '</td><td class="m">' + fmtN(COURS_POISSON.hash[k]) + '</td><td class="m">' + fmtN(COURS_POISSON.pois[k]) + '</td></tr>').join('') + '</tbody></table></div>';
         $('#w7-msg').className = 'verdict ' + (S.src === 'bad' ? 'no' : 'yes');
         $('#w7-msg').innerHTML = S.src === 'bad'
           ? 'Avec ces clés, la variance mesurée (' + fmt(r.vari, 2) + ') est très loin de α (' + fmt(a, 3) + ') : des tiroirs sont surchargés pendant que ' + fmt(100 * r.empty / S.N, 1) + ' % restent vides, contre ' + fmt(100 * Math.exp(-a), 1) + ' % attendus pour une répartition uniforme.'
           : 'Pour k petit et M, N grands, le nombre de fiches d\'un tiroir suit la loi binomiale de paramètres M et 1/N, que la <b>loi de Poisson</b> approche : Pr[X = k] = αᵏ e⁻ᵅ / k!. Ici Pr[X = 0] = e⁻' + fmt(a, 3) + ' = ' + fmt(100 * Math.exp(-a), 1) + ' %.';
-        // graphique
         drawHistChart($('#w7-chart'), labels, mes, po);
       };
-      NI.addEventListener('input', () => { const v = parseInt(NI.value.replace(/\s| /g, ''), 10); if (isFinite(v) && v >= 2 && v <= 4e6) { S.N = v; upd(); } });
-      MI.addEventListener('input', () => { const v = parseInt(MI.value.replace(/\s| /g, ''), 10); if (isFinite(v) && v >= 1 && v <= 4e6) { S.M = v; upd(); } });
-      $('#w7-src').append(chipsRow([['rand', 'randrange'], ['hash', 'hash (simulé)'], ['bad', 'multiples de 4']], S.src, v => { S.src = v; $('#w7-srcd').innerHTML = { rand: '<code>random.randrange(0, N)</code> : un tirage uniforme, la référence théorique.', hash: 'Hash de Python simulé : un mélange de bits (effet avalanche) suivi d\'un modulo N.', bad: 'Mauvaise fonction : les clés sont les multiples de 4 et la case est <code>clé mod N</code>.' }[v]; upd(); }, 'Source'));
-      $('#w7-srcd').innerHTML = { rand: '<code>random.randrange(0, N)</code> : un tirage uniforme, la référence théorique.', hash: 'Hash de Python simulé : un mélange de bits (effet avalanche) suivi d\'un modulo N.', bad: 'Mauvaise fonction : les clés sont les multiples de 4 et la case est <code>clé mod N</code>.' }[S.src];
+      NI.addEventListener('input', () => { const v = parseInt(NI.value.replace(/\s/g, ''), 10); if (isFinite(v) && v >= 2 && v <= 4e6) { S.N = v; upd(); } });
+      MI.addEventListener('input', () => { const v = parseInt(MI.value.replace(/\s/g, ''), 10); if (isFinite(v) && v >= 1 && v <= 4e6) { S.M = v; upd(); } });
       $('#w7-redo').addEventListener('click', () => { S.salt = (Math.random() * 4294967296) >>> 0; upd(); });
       $('#w7-course').addEventListener('click', () => { S.N = 1048576; S.M = 424579; upd(); });
       upd();
     } else {
       B.innerHTML = '<h3>Modulo un nombre premier</h3><p>Les clés sont les multiples du pas : s, 2s, 3s… et la case est <code>clé mod N</code>. Si N et s ont un diviseur commun, seules N / pgcd(s, N) cases sont atteignables.</p>' +
-        '<div class="opts"><label class="fld"><span>pas s</span><input type="text" id="w7-s" class="mono" style="width:80px" value="4"></label><label class="fld"><span>K (clés)</span><input type="text" id="w7-K" class="mono" style="width:80px" value="6"></label><label class="fld"><span>N₁</span><input type="text" id="w7-N1" class="mono" style="width:80px" value="12"></label><label class="fld"><span>N₂</span><input type="text" id="w7-N2" class="mono" style="width:80px" value="11"></label></div>' +
-        '<div class="files"><button class="btn" id="w7-ex" type="button">Exemple du cours (4, 8, 12… avec 12 et 11)</button></div><div id="w7-prime"></div>';
+        '<div class="opts"><label class="fld"><span>pas s</span><input type="text" id="w7-s" class="mono" style="width:80px"></label><label class="fld"><span>K (clés)</span><input type="text" id="w7-K" class="mono" style="width:80px"></label><label class="fld"><span>N₁</span><input type="text" id="w7-N1" class="mono" style="width:80px"></label><label class="fld"><span>N₂</span><input type="text" id="w7-N2" class="mono" style="width:80px"></label></div>' +
+        '<div class="files"><button class="btn" id="w7-ex" type="button">Exemple du cours (4, 8, 12… avec 12 et 11)</button></div><div id="w7-prime"></div>' +
+        '<h3>Part des cases atteignables selon N</h3><p class="small">Pour le pas s choisi ci-dessus : barre verte si N est premier, bleue si pgcd(s, N) = 1, rouge sinon. Une barre rouge basse, c\'est un tableau où la plupart des cases ne servent jamais.</p><svg id="w7-reach" viewBox="0 0 640 210" style="width:100%;max-width:680px;height:auto"></svg>';
+      $('#w7-s').value = S.s; $('#w7-K').value = S.K; $('#w7-N1').value = S.N1; $('#w7-N2').value = S.N2;
       const upd = () => {
         const s = clamp(parseInt($('#w7-s').value, 10) || 4, 1, 24), K = clamp(parseInt($('#w7-K').value, 10) || 6, 2, 40);
         const N1 = clamp(parseInt($('#w7-N1').value, 10) || 12, 2, 40), N2 = clamp(parseInt($('#w7-N2').value, 10) || 11, 2, 40);
+        S.s = s; S.K = K; S.N1 = N1; S.N2 = N2;
         const block = (Nx, col) => {
           const r = usedCases(s, K, Nx), g = gcd(s, Nx);
-          let html = '<div class="card" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px"><div class="h3" style="color:' + col + '">N = ' + Nx + (isPrime(Nx) ? ' <span class="chip on" style="font-size:11px;padding:1px 6px">premier</span>' : ' <span class="chip" style="font-size:11px;padding:1px 6px">pgcd(s, N) = ' + g + '</span>') + '</div>';
-          html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px;margin:6px 0 8px">' + r.cnt.map((c, i) => '<div style="aspect-ratio:1.2;border:1px solid ' + (c > 1 ? 'var(--bad)' : c === 1 ? 'var(--accent)' : 'var(--line)') + ';border-radius:2px;display:grid;place-items:center;font-size:11px;background:' + (c > 1 ? 'rgba(192,40,31,.15)' : c === 1 ? 'var(--accent-soft)' : '#fff') + '" title="case ' + i + '">' + (c || i) + '</div>').join('') + '</div>';
+          let html = '<div class="card" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px"><div class="h3" style="color:' + col + ';font-weight:600">N = ' + Nx + (isPrime(Nx) ? ' <span class="chip on" style="font-size:11px;padding:1px 6px">premier</span>' : ' <span class="chip" style="font-size:11px;padding:1px 6px">pgcd(s, N) = ' + g + '</span>') + '</div>';
+          html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px;margin:6px 0 8px">' + r.cnt.map((c, i) => '<div style="aspect-ratio:1.2;border:1px solid ' + (c > 1 ? 'var(--bad)' : c === 1 ? 'var(--accent)' : 'var(--line)') + ';border-radius:2px;display:grid;place-items:center;font-size:11px;background:' + (c > 1 ? 'rgba(192,40,31,.15)' : c === 1 ? 'var(--accent-soft)' : '#fff') + '" title="case ' + i + ' : ' + c + ' clé(s)">' + (c || i) + '</div>').join('') + '</div>';
           html += '<div style="font-size:13px;line-height:1.7">' + r.lines.slice(0, 24).map(l => '<span style="display:inline-block;margin-right:10px;white-space:nowrap;font-family:var(--font-mono);font-size:12px;' + (l.coll ? 'color:var(--bad)' : '') + '">' + l.k + ' mod ' + Nx + ' = ' + l.c + (l.coll ? ' ✗' : '') + '</span>').join('') + '</div>';
-          html += '<div class="small">Cases utilisées : ' + r.used + ' / ' + Nx + ' (' + fmt(100 * r.used / Nx, 0) + ' %) · Collisions : ' + (K - r.used) + '</div></div>';
+          html += '<div class="small">Cases utilisées : ' + r.used + ' / ' + Nx + ' (' + fmt(100 * r.used / Nx, 0) + ' %) · Collisions : ' + (K - r.used) + '. Un nombre dans une case = nombre de clés ; un nombre gris = numéro de case vide.</div></div>';
           return html;
         };
         $('#w7-prime').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="opts">' + block(N1, 'var(--accent)') + block(N2, 'var(--ok)') + '</div>' +
           '<p class="verdict ' + (gcd(s, N2) === 1 && gcd(s, N1) > 1 ? 'yes' : '') + '">Avec N = ' + N1 + ', pgcd(' + s + ', ' + N1 + ') = ' + gcd(s, N1) + ' : seules ' + (N1 / gcd(s, N1)) + ' cases sur ' + N1 + ' sont atteignables (' + fmt(100 / gcd(s, N1), 0) + ' %). Avec N = ' + N2 + ', pgcd(' + s + ', ' + N2 + ') = ' + gcd(s, N2) + ' : ' + (gcd(s, N2) === 1 ? 'toutes les cases sont atteignables, car ' + (isPrime(N2) ? N2 + ' est premier et ne partage aucun diviseur commun avec s.' : 'les cases sont toutes atteignables.') : 'seules ' + (N2 / gcd(s, N2)) + ' cases sont atteignables.') + '</p>';
+        drawReach($('#w7-reach'), s);
       };
-      $('#w7-s').addEventListener('input', upd); $('#w7-K').addEventListener('input', upd);
-      $('#w7-N1').addEventListener('input', upd); $('#w7-N2').addEventListener('input', upd);
+      ['#w7-s', '#w7-K', '#w7-N1', '#w7-N2'].forEach(id => $(id).addEventListener('input', upd));
       $('#w7-ex').addEventListener('click', () => { $('#w7-s').value = 4; $('#w7-K').value = 6; $('#w7-N1').value = 12; $('#w7-N2').value = 11; upd(); });
       upd();
     }
   }
+  function drawReach(svg, s) {
+    const W = 640, H = 210, L = 40, R = 10, T = 14, B = 34, n0 = 2, n1 = 40, bw = (W - L - R) / (n1 - n0 + 1);
+    let o = '';
+    [0, 50, 100].forEach(v => { const y = H - B - (H - B - T) * v / 100; o += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#e8e8ee"/><text x="' + (L - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="#6a6a78">' + v + ' %</text>'; });
+    for (let N = n0; N <= n1; N++) {
+      const f = 1 / gcd(s, N), x = L + (N - n0) * bw, hh = (H - B - T) * f;
+      const col = isPrime(N) ? '#2e8b57' : f === 1 ? '#8fa8d8' : '#d93a2b';
+      o += '<rect x="' + (x + 1).toFixed(1) + '" y="' + (H - B - hh).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="' + col + '"><title>N = ' + N + ' : ' + fmt(100 * f, 0) + ' % des cases atteignables</title></rect>';
+      if (N % 2 === 0) o += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - B + 13) + '" text-anchor="middle" font-size="9.5" fill="#6a6a78">' + N + '</text>';
+    }
+    o += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#55555f"/>';
+    o += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11.5" fill="#1f1f28">N (taille du tableau), pas s = ' + s + '</text>';
+    svg.innerHTML = o;
+  }
   function drawHistChart(svg, labels, mes, po) {
     const W = 680, H = 260, L = 54, R = 10, T = 16, B = 42;
     const mx = Math.max(1, ...mes, ...po);
-    const n = labels.length, S = 2, gw = (W - L - R) / n, bw = gw * 0.8 / S;
+    const n = labels.length, gw = (W - L - R) / n, bw = gw * 0.8 / 2;
     const Y = v => H - B - v / mx * (H - B - T);
     let s = '';
     for (let i = 0; i <= 4; i++) { const v = mx * i / 4; const y = Y(v); s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#e8e8ee"/><text x="' + (L - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10.5" fill="#6a6a78">' + fmtN(Math.round(v)) + '</text>'; }
     s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#55555f"/>';
     [mes, po].forEach((vals, j) => vals.forEach((v, i) => { const x = L + i * gw + gw * 0.1 + j * bw, hh = (H - B - T) * v / mx; if (v > 0) s += '<rect x="' + x.toFixed(1) + '" y="' + (H - B - hh).toFixed(1) + '" width="' + Math.max(1, bw - 1).toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="' + (j === 0 ? '#6557d2' : '#e08a00') + '"/>'; }));
-    labels.forEach((l, i) => { if (i % 1 === 0) s += '<text x="' + (L + i * gw + gw / 2).toFixed(1) + '" y="' + (H - B + 13) + '" text-anchor="middle" font-size="10.5" fill="#6a6a78">' + l + '</text>'; });
+    labels.forEach((l, i) => { s += '<text x="' + (L + i * gw + gw / 2).toFixed(1) + '" y="' + (H - B + 13) + '" text-anchor="middle" font-size="10.5" fill="#6a6a78">' + l + '</text>'; });
     s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11.5" fill="#1f1f28">k fiches dans un tiroir</text>';
     ['mesuré', 'Poisson'].forEach((name, j) => { const x = W - R - 150, y = T + 8 + j * 15; s += '<rect x="' + x + '" y="' + (y - 7) + '" width="12" height="10" fill="' + (j === 0 ? '#6557d2' : '#e08a00') + '"/><text x="' + (x + 18) + '" y="' + (y + 2) + '" font-size="11" fill="#1f1f28">' + name + '</text>'; });
     svg.innerHTML = s;
@@ -1326,7 +1497,7 @@ function mountW7(root) {
   render();
 }
 WORKSHOPS.push({ id: 'w7', title: 'Bonne fonction', hint: 'Observez la répartition des clés dans les cases (loi de Poisson) et l\'influence d\'une taille de table première sur les collisions.',
-  mount: mountW7, reset: () => { Object.assign(W7, { sv: 'pois', N: 1000, M: 1000, src: 'rand' }); } });
+  mount: mountW7, reset: () => { Object.assign(W7, { sv: 'pois', N: 1000, M: 1000, src: 'rand', s: 4, K: 6, N1: 12, N2: 11 }); } });
 
 /* ---------- activités ---------- */
 const ACT = {
@@ -1334,11 +1505,11 @@ const ACT = {
     title: 'Mutabilité', level: 'Niveau 1 · Découvrir', time: '20 min', course: 'mutabilite',
     goal: 'Distinguer les objets mutables (liste) des objets immuables (int, str) et comprendre l\'effet de bord d\'une fonction.',
     steps: [
-      'Lancez le scénario « append sur une liste » et avancez pas à pas. Pourquoi <code>print(L)</code> affiche-t-il [1, 2, 3, 4] après l\'appel ?',
-      'Passez au scénario « x = x + 1 ». Qu\'est-ce qui change entre les étapes 2 et 3 ? Pourquoi le résultat final est-il 5 ?',
+      'Lancez le scénario « append sur une liste ». <b>Répondez d\'abord à la question de prédiction</b>, puis avancez pas à pas. Pourquoi <code>print(L)</code> affiche-t-il [1, 2, 3, 4] après l\'appel ?',
+      'Passez au scénario « x = x + 1 ». Prédisez, puis regardez ce qui change entre les étapes 2 et 3. Pourquoi le résultat final est-il 5 ?',
       'Passez au scénario « upper() ». La méthode <code>upper()</code> modifie-t-elle la chaîne ?',
       'Passez au scénario « L = [10, 20] ». Pourquoi <code>print(A)</code> affiche-t-il [1, 2] ?',
-      'Consultez le tableau « mutable ou immuable ? » et notez les types mutables et les types immuables.'
+      'Cliquez sur chaque type du tableau « mutable ou immuable ? » et notez les types mutables et les types immuables. Pourquoi une clé de dictionnaire doit-elle être immuable ?'
     ],
     defi: { q: 'Écrire une fonction <code>vide(L)</code> qui vide la liste reçue en argument, et une fonction qui la remplace par une nouvelle liste vide. Que voit l\'appelant dans chaque cas ?',
       a: '<code>L.clear()</code> ou <code>del L[:]</code> modifie l\'objet (mutable) : l\'appelant voit la liste vidée. <code>L = []</code> réaffecte le nom local : l\'appelant garde sa liste intacte.' },
@@ -1354,11 +1525,11 @@ const ACT = {
     title: 'Dictionnaire', level: 'Niveau 1 · Découvrir', time: '30 min', course: 'dictionnaire',
     goal: 'Maîtriser les opérations d\'un dictionnaire (d[k], d[k] = v, k in d, del d[k]) et écrire les algorithmes inverse et frequent.',
     steps: [
-      'Créez le dictionnaire de mots de passe du cours. Affichez <code>d["M. Chomette"]</code> puis <code>d["M. Catry"]</code>.',
-      'Ajoutez une association avec <code>d[k] = v</code>, modifiez une valeur existante. Que se passe-t-il si on ajoute deux fois la même clé ?',
-      'Testez <code>k in d</code>, <code>d.get(k, 0)</code>, <code>del d[k]</code>. Que renvoie <code>d[k]</code> si la clé est absente ?',
-      'Écrivez <code>inverse(d)</code> et vérifiez sur plusieurs dictionnaires. Que se passe-t-il si deux clés ont la même valeur ?',
-      'Écrivez <code>frequent(L)</code> en un seul parcours, puis vérifiez sur plusieurs listes.'
+      'Le dictionnaire « comptes piratés » est prêt : alice, bruno et chloe avaient un mot de passe trop simple et leurs comptes ont été piratés. Cliquez sur <code>d[k]</code> avec k = "bruno" pour lire son ancien mot de passe, puis avec un identifiant inconnu. Que se passe-t-il ?',
+      'Changez le mot de passe de bruno : saisissez un v solide, puis <code>d[k] = v</code>. Ajout ou modification ? Essayez ensuite un v trop simple (azerty) : la console vous prévient. Ajoutez un nouveau compte. Lisez la ligne « en coulisses » : c\'est le hash de la clé.',
+      'Testez <code>k in d</code>, <code>d.get(k, 0)</code>, <code>del d[k]</code>. Essayez la clé <code>[1, 2]</code> : pourquoi est-elle refusée ?',
+      'Écrivez <code>inverse(d)</code> et vérifiez avec l\'exemple « notes ». Que se passe-t-il si deux clés ont la même valeur ?',
+      'Écrivez <code>frequent(L)</code> en un seul parcours, puis vérifiez sur plusieurs listes dans le tableau des occurrences.'
     ],
     defi: { q: 'Le dictionnaire <code>d = {"a": 1, "b": 2, "c": 1}</code> a une valeur en double. Que vaut <code>inverse(d)</code> ? Pourquoi est-ce un problème ?',
       a: '<code>inverse(d)</code> vaut <code>{1: "c", 2: "b"}</code> : l\'association 1 → "a" a été écrasée par 1 → "c". L\'hypothèse « pas deux fois la même valeur » est indispensable pour que l\'inverse soit défini sans perte.' },
@@ -1376,8 +1547,8 @@ const ACT = {
     steps: [
       'Lisez le code de <code>f(x)</code> et vérifiez ce qu\'affiche <code>locals()</code> pour différentes valeurs de x.',
       'Chargez le graphe du cours et le graphe pondéré. Combien de sommets, combien d\'arêtes ?',
-      'Cliquez sur différents sommets. Que renvoie <code>G[u]</code> ?',
-      'Testez <code>v in G[u]</code> et le poids <code>G[u][v]</code>. Que renvoie l\'accès si v n\'est pas voisin de u ?',
+      'Cliquez sur différents sommets du dessin. Que renvoie <code>G[u]</code> ?',
+      'Testez <code>v in G[u]</code> et le poids <code>G[u][v]</code>. Que se passe-t-il si v n\'est pas voisin de u ?',
       'Modifiez le graphe dans la zone de texte pour ajouter un sommet et des arêtes.'
     ],
     defi: { q: 'Comment représenter un graphe pondéré de 1000 sommets et 10 000 arêtes de façon compacte avec un dictionnaire ? Est-ce plus efficace qu\'une matrice d\'adjacence ?',
@@ -1393,9 +1564,9 @@ const ACT = {
     title: 'Exploitation', level: 'Niveau 2 · Comprendre', time: '25 min', course: 'exploitation',
     goal: 'Comparer les coûts de la recherche linéaire, de la dichotomie et du dictionnaire, et comprendre l\'intérêt du hachage.',
     steps: [
-      'Cherchez « obnubilé » avec la dichotomie. Combien de comparaisons sur l\'extrait de 48 mots ?',
+      'Cherchez « obnubilé » avec la dichotomie, pas à pas. Combien de comparaisons sur l\'extrait de 48 mots ? Comparez avec la recherche séquentielle dans les barres.',
       'Cherchez « omnubilé ». Que se passe-t-il à la fin ?',
-      'Faites varier N avec les boutons. Comparez N, ⌈log₂ N⌉ et le coût d\'un dictionnaire.',
+      'Faites varier N avec les boutons. Les cartes N, ⌈log₂ N⌉ et le coût d\'un dictionnaire se mettent à jour.',
       'Regardez le graphique log-log : pourquoi les droites du hachage et de la dichotomie sont-elles si basses ?',
       'Lisez les temps mesurés dans le cours. Pourquoi le dictionnaire est-il si rapide ?'
     ],
@@ -1409,17 +1580,18 @@ const ACT = {
     ]
   },
   w5: {
-    title: 'Table de hachage', level: 'Niveau 3 · Construire', time: '35 min', course: 'table',
-    goal: 'Comprendre les trois étapes d\'une table de hachage (hash, réduction, stockage), le rôle du facteur de charge et les stratégies de résolution des collisions.',
+    title: 'Table de hachage', level: 'Niveau 3 · Construire', time: '40 min', course: 'table',
+    goal: 'Comprendre les trois étapes d\'une table de hachage (hash, réduction, stockage), le rôle du facteur de charge et les stratégies de résolution des collisions, en rangeant soi-même des clés.',
     steps: [
-      'Chargez l\'exemple du cours « animaux » : vache, cochon, poule, puis insérez veau. Pourquoi veau entre-t-il en collision ?',
+      'Cliquez sur « Exemple du cours : animaux » (hashs courts, m = 8, sondage linéaire). Calculez à la main vache mod 8, cochon mod 8, poule mod 8, puis insérez veau avec <code>d[k] = v</code>. Pourquoi veau entre-t-il en collision ? Dans quelle case est-il rangé ?',
       'Essayez les réductions Modulo, Masque et Multiplication. Pour le masque, que se passe-t-il si m n\'est pas une puissance de 2 ?',
-      'Passez du chaînage au sondage linéaire, puis quadratique et double hachage. Que devient la plus longue chaîne / le plus long sondage ?',
+      'Passez du chaînage au sondage linéaire, puis quadratique et double hachage. Lisez le « déroulé pas à pas » : que devient la plus longue chaîne ou le plus long sondage ?',
       'Augmentez n et observez α. Activez l\'agrandissement automatique et la règle de Python. Que devient la taille effective m ?',
-      'Cherchez une clé absente, puis supprimez-la. Que renvoie d[k] ? Que fait del d[k] ?'
+      'Cherchez une clé absente avec <code>d[k]</code>, puis supprimez-la avec <code>del d[k]</code>. Comment le tableau « sait-il » qu\'elle est absente ?',
+      'Dans « À vous de jouer », terminez une série en cliquant les bonnes cases, avec chaque méthode de collision. Quelles clés provoquent des collisions ?'
     ],
-    defi: { q: 'Avec m = 8 et la réduction modulo, les clés 0.375, 1 et 13 visent-elles la même case ? Et avec le masque ?',
-      a: 'Modulo : 0.375 → 6, 1 → 1, 13 → 5 : pas de collision. Masque (m = 8) : on garde les 3 bits de poids faible : 0.375 → 6, 1 → 1, 13 → 5. Les collisions dépendent des valeurs de hash et de la réduction.' },
+    defi: { q: 'Avec m = 8 et la réduction modulo, les clés entières 3, 11, 19 et 27 visent-elles la même case ? Et avec m = 7 ?',
+      a: 'Avec m = 8 : 3, 11, 19 et 27 donnent toutes 3 (elles diffèrent de multiples de 8) : quatre clés, une seule case de départ. Avec m = 7 : 3, 4, 5 et 6, donc aucune collision. Une taille première répartit mieux des clés régulièrement espacées (voir l\'atelier « Bonne fonction »).' },
     qcm: [
       { q: 'Quelles sont les trois étapes d\'une table de hachage ?', o: ['Hash, réduction, stockage', 'Tri, recherche, insertion', 'Lecture, écriture, suppression', 'Division, multiplication, addition'], a: 0, w: 'hash() donne un grand entier, la réduction le ramène dans [0, m−1], le tableau stocke le paquet (hash, clé, valeur).' },
       { q: 'Le facteur de charge α vaut :', o: ['n / m', 'm / n', 'n × m', 'n − m'], a: 0, w: 'α = nombre d\'entrées / taille de la table. Il doit rester petit pour limiter les collisions.' },
@@ -1432,15 +1604,15 @@ const ACT = {
     title: 'Fonction hash', level: 'Niveau 3 · Approfondir', time: '30 min', course: 'hash',
     goal: 'Comprendre pourquoi hash() renvoie un entier de 64 bits, le lien avec les anniversaires, le hash des entiers (Mersenne), des flottants (inverse modulaire) et des chaînes (salage, avalanche, Hash DoS).',
     steps: [
-      'Dans le thème Anniversaires, partez de N = 365, n = 23. Quelle est la probabilité de collision ? Essayez n = 48.',
+      'Dans le thème Anniversaires, partez de N = 365, n = 23. Quelle est la probabilité de collision ? Essayez n = 48, puis « Simuler 2 000 tirages ».',
       'Passez à N = 2⁶⁴. Combien de clés faut-il pour atteindre 50 % ? Que retient-on pour une table de hachage ?',
       'Dans le thème Mersenne, entrez 2⁶¹ puis 10²⁰. Pourquoi le hash n\'est-il plus l\'entier lui-même ?',
       'Entrez X = 53, p = 4 : vérifiez que 53 = 16 × 3 + 5 et retrouvez le quotient et le reste par décalage et ET logique.',
       'Dans le thème Float, entrez 0.375. Retrouvez l\'inverse de 8 modulo 11, puis l\'inverse de q modulo 2⁶¹ − 1.',
-      'Dans le thème Chaînes, comparez « bonjour » et « bonjouR » : combien de bits diffèrent ? Puis observez le Hash DoS.'
+      'Dans le thème Chaînes, comparez « bonjour » et « bonjouR » : combien de bits diffèrent ? Puis observez le Hash DoS avec et sans salage.'
     ],
     defi: { q: 'Pourquoi Python utilise-t-il un salage aléatoire pour les chaînes, et pas pour les entiers ?',
-      a: 'Pour les chaînes, un attaquant peut choisir des clés qui produisent des collisions si la fonction de hachage est déterministe. Le salage rend la fonction secrète à chaque exécution, donc impossible à attaquer hors ligne. Pour les entiers, la fonction de hash est l\'identité (ou un modulo premier) et ne peut pas être salée sans casser la cohérence.' },
+      a: 'Pour les chaînes, un attaquant peut choisir des clés qui produisent des collisions si la fonction de hachage est déterministe. Le salage rend la fonction secrète à chaque exécution, donc impossible à attaquer hors ligne. Pour les entiers, la fonction de hash est l\'identité (ou un modulo premier) et ne peut pas être salée sans casser la cohérence (1 et 1.0 doivent avoir le même hash).' },
     qcm: [
       { q: 'Pourquoi hash() renvoie-t-il un entier de 64 bits ?', o: ['Pour occuper la mémoire', 'Pour rendre les collisions très improbables', 'Pour accélérer la division', 'Parce que Python est écrit en C'], a: 1, w: 'Avec 2⁶⁴ valeurs, le paradoxe des anniversaires montre qu\'il faut des milliards de clés pour atteindre 50 % de collisions.' },
       { q: 'Que vaut hash(-1) en Python ?', o: ['−1', '0', '−2', '1'], a: 2, w: '−1 est réservé comme code d\'erreur dans l\'interpréteur, donc le hash de −1 est −2.' },
@@ -1458,7 +1630,7 @@ const ACT = {
       'Chargez les données du cours (N = 2²⁰, M = 424 579). Que constatez-vous sur le hash de Python ?',
       'Passez à la source « multiples de 4 ». Pourquoi la répartition est-elle mauvaise ?',
       'Dans le thème N premier, testez s = 4, N₁ = 12 et N₂ = 11. Combien de cases sont atteignables ?',
-      'Regardez le graphique du pourcentage de cases distinctes selon N. Pourquoi une taille première est-elle préférable ?'
+      'Regardez le graphique de la part des cases atteignables selon N. Pourquoi une taille première est-elle préférable ?'
     ],
     defi: { q: 'Pour N = 10 et s = 4, combien de cases sont atteignables par les clés 4, 8, 12, … ? Même question avec N = 11.',
       a: 'Avec N = 10, pgcd(4, 10) = 2 : seules 5 cases sur 10 sont atteignables. Avec N = 11 premier, pgcd(4, 11) = 1 : toutes les cases sont atteignables (le cycle modulo 11 est complet).' },
@@ -1494,10 +1666,12 @@ COURSE.push({ id: 'mutabilite', t: 'Objets et mutabilité', h: `
 </tbody></table>
 <h3>Effets de bord</h3>
 <p>Modifier un objet mutable dans une fonction se voit à l'extérieur : <code>l.append(4)</code> modifie la liste. Au contraire, réaffecter un nom (<code>x = x + 1</code> ou <code>L = [10, 20]</code>) ne touche jamais l'objet référencé par l'appelant.</p>
-<div class="retain"><b>À retenir.</b> Une fonction qui modifie un objet mutable produit un effet de bord. Réaffecter n'est pas modifier.</div>` });
+<h3>Lien avec le hachage</h3>
+<p>Le hash d'une clé détermine sa case. Si la clé pouvait changer après insertion, son hash changerait et on ne la retrouverait plus : c'est pourquoi une liste ne peut pas être une clé de dictionnaire (<code>TypeError: unhashable type: 'list'</code>), alors qu'un entier, une chaîne ou un tuple d'immuables le peuvent.</p>
+<div class="retain"><b>À retenir.</b> Une fonction qui modifie un objet mutable produit un effet de bord. Réaffecter n'est pas modifier. Une clé de dictionnaire doit être immuable.</div>` });
 
 COURSE.push({ id: 'dictionnaire', t: 'Le dictionnaire', h: `
-<p>Un <b>dictionnaire</b> associe à chaque <b>clé</b> une <b>valeur</b>. C'est une table d'association : on parle aussi de table de hachage.</p>
+<p>Un <b>dictionnaire</b> associe à chaque <b>clé</b> une <b>valeur</b>. C'est une table d'association : en Python, elle est implémentée par une table de hachage.</p>
 <h3>Création et accès</h3>
 <pre class="code">d = {}                       # dictionnaire vide
 d = dict()                   # autre façon
@@ -1540,7 +1714,7 @@ def inverse(d):
     for element in L:
         occurrences[element] = occurrences.get(element, 0) + 1
     return max(occurrences, key=occurrences.get)</pre>
-<div class="retain"><b>À retenir.</b> Le dictionnaire est la structure d'association de Python : accès en O(1) moyen, parcours en O(n).</div>` });
+<div class="retain"><b>À retenir.</b> Le dictionnaire est la structure d'association de Python : accès en O(1) moyen, parcours en O(n). Une clé n'a qu'une valeur ; réaffecter la clé remplace la valeur.</div>` });
 
 COURSE.push({ id: 'applications', t: 'Applications du dictionnaire', h: `
 <h3>Espaces de noms</h3>
@@ -1585,7 +1759,8 @@ COURSE.push({ id: 'exploitation', t: 'Exploitation : chercher vite', h: `
 <div class="retain"><b>À retenir.</b> Le hachage permet un accès en temps quasi constant, sans comparaison entre les clés.</div>` });
 
 COURSE.push({ id: 'table', t: 'Table de hachage', h: `
-<p>Une <b>table de hachage</b> est un tableau T de taille m (le nombre de cases). Chaque clé k est transformée en un entier <b>hash(k)</b> (sur 64 bits), puis <b>réduit</b> en un indice <code>i</code> dans [0, m−1].</p>
+<p>Une <b>table de hachage</b> est un tableau T de taille m (le nombre de cases). Chaque clé k est transformée en un entier <b>hash(k)</b> (sur 64 bits), puis <b>réduite</b> en un indice <code>i</code> dans [0, m−1].</p>
+<div class="analogy"><b>Image du vestiaire.</b> Le hash est un numéro de ticket énorme ; la réduction le ramène au nombre de casiers ; le casier contient le paquet (hash, clé, valeur). Pour retrouver un objet, on ne fouille pas tous les casiers : on recalcule le numéro de casier à partir du ticket.</div>
 <h3>1. Le hash donne un grand entier</h3>
 <ul>
 <li><b>int</b> : le hash est l'entier lui-même tant qu'il est dans ]−(2⁶¹ − 1), 2⁶¹ − 1[ ; sinon, modulo 2⁶¹ − 1.</li>
@@ -1606,14 +1781,16 @@ COURSE.push({ id: 'table', t: 'Table de hachage', h: `
 <li><b>Sondage quadratique</b> : essai des cases i, i+1², i+2²…</li>
 <li><b>Double hachage</b> : le pas 1 + hash mod (m−1) change d'une clé à l'autre.</li>
 </ul>
+<h3>Chercher et supprimer</h3>
+<p>Chercher une clé suit <b>exactement le même chemin</b> que son insertion : même case de départ, mêmes essais. On s'arrête quand on trouve la clé (présente) ou une case libre (absente). C'est pourquoi on ne peut pas simplement vider la case d'une clé supprimée : on casserait les chemins qui la traversent. Python marque la case comme « supprimée ».</p>
 <h3>Facteur de charge et agrandissement</h3>
-<p>Le <b>facteur de charge</b> vaut α = n / m (nombre d'entrées / taille du tableau). Quand α augmente, les collisions deviennent fréquentes. Python agrandit le tableau quand α dépasse 2/3, en le multipliant par 4 (par 2 au-delà de 50 000 clés).</p>
+<p>Le <b>facteur de charge</b> vaut α = n / m (nombre d'entrées / taille du tableau). Quand α augmente, les collisions deviennent fréquentes. Python agrandit le tableau quand α dépasse 2/3, en le multipliant par 4 (par 2 au-delà de 50 000 clés), puis replace toutes les clés.</p>
 <h3>Exemple du cours : les animaux</h3>
 <pre class="code">vache : 1000
 cochon : 6.5
 poule : None</pre>
-<p>Avec m = 8 et la réduction modulo, les trois clés occupent des cases distinctes. On insère veau : il entre en collision. Le sondage linéaire place veau dans la case suivante.</p>
-<div class="retain"><b>À retenir.</b> Table de hachage : hash, réduction, stockage. α doit rester petit. Le choix de la taille m et de la fonction de réduction conditionne les collisions.</div>` });
+<p>L'atelier propose des hashs courts de démonstration (vache 1573, cochon 2218, poule 3047, veau 4021) pour calculer à la main. Avec m = 8 et la réduction modulo, vache va à la case 5, cochon à la 2 et poule à la 7 : cases distinctes. On insère veau : 4021 mod 8 = 5, la case est occupée par vache, c'est une collision. Le sondage linéaire essaie la case suivante, la 6, qui est libre. En vrai, le hash d'une chaîne est salé : ces valeurs changent à chaque exécution de Python.</p>
+<div class="retain"><b>À retenir.</b> Table de hachage : hash, réduction, stockage. α doit rester petit. Le choix de la taille m et de la fonction de réduction conditionne les collisions. Chercher = refaire le chemin de l'insertion.</div>` });
 
 COURSE.push({ id: 'hash', t: 'La fonction hash', h: `
 <h3>Pourquoi un entier si grand ?</h3>
@@ -1621,7 +1798,7 @@ COURSE.push({ id: 'hash', t: 'La fonction hash', h: `
 <h3>Paradoxe des anniversaires</h3>
 <p>Avec n clés et N cases, la probabilité d'avoir au moins deux clés dans la même case est :</p>
 <div class="formula">P = 1 − (N/N) × ((N−1)/N) × … × ((N−n+1)/N)</div>
-<p>Pour N = 365, P vaut 50 % dès n = 23. Pour N = 2⁶⁴, il faut de l'ordre de 5 milliards de clés.</p>
+<p>Pour N = 365, P vaut plus de 50 % dès n = 23. Pour N = 2⁶⁴, il faut de l'ordre de 5 milliards de clés. Dans tous les cas, 50 % arrive vers 1,18 × √N clés : les collisions sont donc inévitables dans une table et il faut les gérer.</p>
 <h3>Hash d'un entier : Mersenne</h3>
 <p>Le hash d'un entier est l'entier lui-même s'il est dans ]−(2⁶¹ − 1), 2⁶¹ − 1[. Sinon, on applique le modulo <b>M₆₁ = 2⁶¹ − 1</b>. Comme 2⁶¹ − 1 est premier, tout dénominateur y est inversible.</p>
 <p>Le modulo par 2^p − 1 se calcule sans division : <code>X mod (2^p − 1) ≡ (X ≫ p) + (X &amp; (2^p − 1))</code>.</p>
@@ -1660,6 +1837,7 @@ COURSE.push({ id: 'gloss', t: 'Vocabulaire', h: `
 <dt>Facteur de charge α</dt><dd>Nombre d'entrées divisé par la taille de la table : α = n / m.</dd>
 <dt>Chaînage</dt><dd>Stratégie de collision où chaque case contient une liste de paquets.</dd>
 <dt>Adressage ouvert</dt><dd>Stratégie de collision où l'on cherche une autre case libre (sondage linéaire, quadratique, double hachage).</dd>
+<dt>Sondage</dt><dd>Essai d'une case lors d'une recherche ou d'une insertion.</dd>
 <dt>Paradoxe des anniversaires</dt><dd>Probabilité élevée d'avoir deux clés identiques dans un espace pourtant grand.</dd>
 <dt>Salage</dt><dd>Ajout d'une graine aléatoire au calcul du hash d'une chaîne, pour empêcher les attaques.</dd>
 <dt>Hash DoS</dt><dd>Attaque par collisions forcées qui fait passer l'insertion en O(N²).</dd>
@@ -1682,7 +1860,8 @@ function renderSeg() {
 function mountWs() {
   const w = wsById(UI.cur), root = $('#ws');
   $('#hint').textContent = w.hint; root.innerHTML = '';
-  w.mount(root);
+  try { w.mount(root); }
+  catch (err) { root.innerHTML = '<p class="verdict no"><b>Erreur d\'affichage.</b> ' + esc(err && err.message || err) + '</p>'; if (window.console) console.error(err); }
   const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
 }
 function gotoWs(id) {
@@ -1694,6 +1873,7 @@ function gotoWs(id) {
 function renderAct() {
   const box = $('#act'), btn = $('#bAct');
   btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  document.body.classList.toggle('act-open', AS.open && !CS.open);
   box.hidden = !AS.open;
   if (!AS.open) { box.innerHTML = ''; return; }
   const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
@@ -1720,14 +1900,14 @@ function renderAct() {
   } else {
     const s = actState(), show = s.checked || s.shown;
     a.qcm.forEach((q, i) => {
-      const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ' + q.q));
+      const fs = h('fieldset', { class: 'q' }, h('legend', { html: (i + 1) + '. ' + q.q }));
       q.o.forEach((o, j) => {
         const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
         const inp = h('input', { type: 'radio', name: 'q' + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
         inp.addEventListener('change', () => { s.a[i] = j; actSave(); renderAct(); });
-        fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', null, o + (good ? '  ✓' : '') + (bad ? '  ✗' : ''))));
+        fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
       });
-      if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why' }, (miss ? 'Sans réponse. ' : '') + q.w)); }
+      if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
       body.append(fs);
     });
     const done = Object.keys(s.a).length;
@@ -1735,7 +1915,7 @@ function renderAct() {
     if (s.checked && !s.shown) body.append(h('p', { class: 'score' }, 'Score : ' + actScore(a) + ' / ' + nq));
     const row = h('div', { class: 'files' });
     if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; actSave(); renderAct(); } }, 'Corriger'));
-    row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; actSave(); renderAct(); } }, 'Afficher les réponses'));
+    if (!s.shown) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; actSave(); renderAct(); } }, 'Afficher les réponses'));
     if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { AS.st[AS.key] = { a: {}, checked: false, shown: false }; actSave(); renderAct(); } }, 'Recommencer'));
     body.append(row);
   }
@@ -1749,6 +1929,7 @@ function renderCourse() {
   const box = $('#course'), btn = $('#bCourse'), work = $('#work');
   btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
   box.hidden = !CS.open; work.hidden = CS.open; $('#modes').hidden = CS.open;
+  document.body.classList.toggle('act-open', AS.open && !CS.open);
   if (!CS.open) { box.innerHTML = ''; return; }
   box.innerHTML = '';
   const cur = courseSection(CS.id), idx = COURSE.indexOf(cur);
@@ -1762,7 +1943,7 @@ function renderCourse() {
     idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
   const top = h('div', { class: 'ctop' }, h('b', null, 'Cours : dictionnaires et hachage'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier'));
   box.append(top, sel, h('div', { class: 'cwrap' }, nav, art));
-  const sc = box.querySelector('.cwrap'); if (sc) sc.scrollTop = 0; box.scrollTop = 0;
+  box.scrollTop = 0;
 }
 function openCourse(id) { if (id) CS.id = id; CS.open = true; renderCourse(); }
 $('#bCourse').addEventListener('click', () => { CS.open = !CS.open; renderCourse(); });
@@ -1776,7 +1957,7 @@ function openDlg(title, body) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
 $('#bHelp').addEventListener('click', () => {
   openDlg('Aide', h('div', { html: '<p>Sept ateliers sur les dictionnaires et le hachage (ITC, CPGE 1re année) : mutabilité, dictionnaire, applications, exploitation, table de hachage, fonction hash et bonne fonction.</p>' +
-    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut, puis manipulez les curseurs, les textes et les boutons.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction.</li><li>Le bouton <b>Cours</b> détaille chaque partie.</li></ul>' +
+    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut, puis manipulez les curseurs, les textes et les boutons.</li><li>Atelier 1 : prédisez avant de lancer. Atelier 5 : suivez le chemin d\'une clé dans le tableau, puis jouez à ranger les clés vous-même.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction. Sur téléphone, il s\'ouvre en bas de l\'écran : fermez-le pour manipuler l\'atelier.</li><li>Le bouton <b>Cours</b> détaille chaque partie.</li></ul>' +
     '<h3>Vos données</h3><p>Les réponses au QCM sont mémorisées dans ce navigateur uniquement.</p>' }));
 });
 (function init() { AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); })();
