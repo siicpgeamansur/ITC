@@ -187,6 +187,14 @@ pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2)
 .ent.fnd{background:var(--ok);color:#fff}.arr{color:var(--muted)}.emp{color:var(--muted);font-size:12px}
 .tsvg{width:100%;min-width:480px;height:auto;display:block}.gscroll{overflow-x:auto}
 .gsvg2{width:100%;max-width:440px;height:auto;display:block}
+.pc.stk{outline:2px dashed var(--warn);outline-offset:-3px}.pc.hit{background:rgba(123,79,194,.28);color:var(--fg);font-weight:700}
+.pc.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.dt td.pc.clk{cursor:pointer}
+.stack{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0;font-size:12.5px}
+.stack b{color:var(--muted);font-weight:600;margin-right:4px}
+.cq{border:1px solid var(--line);border-radius:8px;padding:7px 11px;margin:6px 0;background:var(--panel2)}
+.cq summary{cursor:pointer;font-weight:600;font-size:14px}.cq p{margin:6px 0 2px;font-size:14px}
+.nsvg{width:100%;height:auto;display:block}
 </style>
 <div id="app">
   <header class="band"><div class="inner row">
@@ -348,7 +356,60 @@ const GRAPHS = {
   g1: { n: 5, names: ['A', 'B', 'C', 'D', 'E'], pos: [[60, 140], [190, 40], [190, 240], [350, 40], [350, 240]], edges: [[0, 1, 3], [0, 2, 8], [1, 2, 2], [1, 3, 5], [2, 4, 1], [3, 4, 2], [4, 1, 6], [3, 0, 4]] },
   g2: { n: 4, names: ['A', 'B', 'C', 'D'], pos: [[70, 60], [330, 60], [330, 220], [70, 220]], edges: [[0, 1, 9], [0, 3, 2], [3, 2, 3], [2, 1, 1], [1, 3, 4], [2, 0, 7]] }
 };
+GRAPHS.g3 = { n: 5, names: ['A', 'B', 'C', 'D', 'E'], pos: [[210, 32], [318, 108], [276, 236], [144, 236], [102, 108]], edges: [[0, 1, 3], [0, 2, 8], [0, 4, -4], [1, 3, 1], [1, 4, 7], [2, 1, 4], [3, 0, 2], [3, 2, -5], [4, 3, 6]] };
+GRAPHS.g4 = { n: 3, names: ['A', 'B', 'C'], pos: [[80, 220], [210, 50], [340, 220]], edges: [[0, 1, 1], [1, 2, -3], [2, 0, 1]] };
 function graphMatrix(g) { const W = Array.from({ length: g.n }, () => new Array(g.n).fill(INF)); g.edges.forEach(e => { W[e[0]][e[1]] = e[2]; }); return W; }
+TASK_SETS.d = [[0, 3, 2], [2, 10, 10], [3, 6, 2], [6, 9, 2], [9, 12, 2]];
+const fmtNum = v => v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v);
+const fmtBig = x => x === Infinity ? '∞' : x < 1e15 ? fmtN(Math.round(x)) : x.toExponential(2).replace('e+', ' × 10^');
+/* ---- somme cible / sommes atteignables ---- */
+function subsetTable(t, H) {
+  const n = t.length, dp = Array.from({ length: n + 1 }, () => new Array(H + 1).fill(false)); dp[0][0] = true;
+  for (let i = 1; i <= n; i++) for (let s = 0; s <= H; s++) dp[i][s] = dp[i - 1][s] || (s >= t[i - 1] && dp[i - 1][s - t[i - 1]]);
+  return dp;
+}
+function subsetTrace(t, dp, s) { const take = [], cells = [[t.length, s]]; for (let i = t.length; i >= 1; i--) { if (!dp[i - 1][s]) { take.push(i - 1); s -= t[i - 1]; } cells.push([i - 1, s]); } return { take: take.reverse(), cells }; }
+/* ---- Fibonacci : trace de la récursion mémoïsée ---- */
+function fibTrace(n) {
+  const memo = {}, ev = [];
+  (function solve(i, stack) {
+    const st = stack.concat([i]);
+    if (i >= 2) {
+      ev.push({ type: 'enter', i, stack: st, log: 'Appel de fib(' + i + ') : résultat absent du dictionnaire. Il faut d’abord fib(' + (i - 1) + ') et fib(' + (i - 2) + ').' });
+      for (const d of [i - 1, i - 2]) { if (d in memo) ev.push({ type: 'hit', i: d, parent: i, stack: st, log: 'fib(' + d + ') est déjà dans le dictionnaire (= ' + memo[d] + ') : réutilisé pour fib(' + i + '), aucun recalcul.' }); else solve(d, st); }
+      memo[i] = memo[i - 1] + memo[i - 2];
+      ev.push({ type: 'compute', i, stack: st, log: 'fib(' + i + ') = fib(' + (i - 1) + ') + fib(' + (i - 2) + ') = ' + memo[i - 1] + ' + ' + memo[i - 2] + ' = ' + memo[i] + ' : rangé dans memo[' + i + '].' });
+    } else { memo[i] = i; ev.push({ type: 'compute', i, stack: st, log: 'fib(' + i + ') = ' + i + ' : cas de base, rangé dans memo[' + i + '].' }); }
+  })(n, []);
+  return ev;
+}
+/* ---- ensemble indépendant de poids maximal sur un chemin ---- */
+function mwis(w) {
+  const n = w.length, A = new Array(n + 1).fill(0); if (n) A[1] = w[0];
+  for (let i = 2; i <= n; i++) A[i] = Math.max(A[i - 1], A[i - 2] + w[i - 1]);
+  const chosen = [], path = []; let i = n;
+  while (i >= 1) { path.push(i); if (i === 1) { if (w[0] > 0) chosen.push(1); i = 0; } else if (A[i - 1] >= A[i - 2] + w[i - 1]) i--; else { chosen.push(i); i -= 2; } }
+  path.push(0);
+  return { A, chosen: chosen.reverse(), path, total: A[n] };
+}
+function mwisGreedy(w) { const n = w.length, ban = new Array(n).fill(false), ch = []; w.map((x, i) => i).sort((a, b) => w[b] - w[a] || a - b).forEach(i => { if (!ban[i] && w[i] > 0) { ch.push(i + 1); ban[i] = true; if (i > 0) ban[i - 1] = true; if (i < n - 1) ban[i + 1] = true; } }); ch.sort((a, b) => a - b); return { chosen: ch, total: ch.reduce((s, i) => s + w[i - 1], 0) }; }
+function mwisNaive(n) { const c = [1, 1]; for (let i = 2; i <= n; i++) c[i] = 1 + c[i - 1] + c[i - 2]; return c[n]; }
+/* ---- rendu de monnaie ---- */
+function coinTable(coins, S) { const M = [0]; for (let s = 1; s <= S; s++) { let b = INF; for (const c of coins) if (c <= s && M[s - c] + 1 < b) b = M[s - c] + 1; M[s] = b; } return M; }
+function coinTrace(coins, M, S) { if (M[S] === INF) return null; const used = [], path = [S]; let s = S; while (s > 0) { const c = coins.find(c => c <= s && M[s - c] + 1 === M[s]); used.push(c); s -= c; path.push(s); } return { used, path }; }
+function coinGreedy(coins, S) { let r = S; const l = []; for (const c of coins.slice().sort((a, b) => b - a)) while (r >= c) { l.push(c); r -= c; } return r === 0 ? l : null; }
+function coinNaive(coins, S) { const C = [1]; for (let s = 1; s <= S; s++) { let c = 1; for (const p of coins) if (p <= s) c += C[s - p]; C[s] = c; } return C[S]; }
+/* ---- sac à dos 0/1 ---- */
+function knap(items, cap) {
+  const n = items.length, K = Array.from({ length: n + 1 }, () => new Array(cap + 1).fill(0));
+  for (let i = 1; i <= n; i++) { const { w, v } = items[i - 1]; for (let c = 0; c <= cap; c++) { K[i][c] = K[i - 1][c]; if (w <= c && K[i - 1][c - w] + v > K[i][c]) K[i][c] = K[i - 1][c - w] + v; } }
+  const chosen = [], cells = []; let c = cap;
+  for (let i = n; i > 0; i--) { cells.push([i, c]); if (K[i][c] !== K[i - 1][c]) { chosen.push(i - 1); c -= items[i - 1].w; } }
+  cells.push([0, c]);
+  return { K, chosen: chosen.reverse(), cells, total: K[n][cap] };
+}
+function knapGreedy(items, cap) { const ord = items.map((x, i) => i).sort((a, b) => items[b].v / items[b].w - items[a].v / items[a].w || a - b), ch = []; let r = cap; for (const i of ord) if (items[i].w <= r) { ch.push(i); r -= items[i].w; } ch.sort((a, b) => a - b); return { chosen: ch, total: ch.reduce((s, i) => s + items[i].v, 0) }; }
+function knapNaive(items, cap) { const memo = {}; const f = (i, c) => { if (i === 0) return 1; const k = i + ',' + c; if (k in memo) return memo[k]; let r = 1 + f(i - 1, c); if (items[i - 1].w <= c) r += f(i - 1, c - items[i - 1].w); return memo[k] = r; }; return f(items.length, cap); }
 
 /*LOGIC-END*/
 
@@ -443,7 +504,7 @@ function drawKt() {
 WORKSHOPS.push({ id: 's1', title: 'Dictionnaires et hachage', hint: 'Insérez des clés dans une table de hachage, observez les collisions et les limites sur les clés utilisables.', mount: mountHash, reset: () => { Object.assign(H1, { entries: [['lundi', 1], ['mardi', 2], ['mercredi', 3], ['jeudi', 4], ['vendredi', 5]], m: 7, res: null, kt: 5 }); } });
 
 /* ================= Atelier 2 : mémoïsation ================= */
-const M2 = { n: 4, m: 4, mode: 'naif' };
+const M2 = { n: 4, m: 4, mode: 'naif', fn: 6, fk: 0 };
 const M2CODE = {
   naif: 'def chemins(i, j):\n    if i == 0 or j == 0:\n        return 1\n    return chemins(i - 1, j) + chemins(i, j - 1)',
   memo: 'def chemins(i, j, memo={}):\n    if i == 0 or j == 0:\n        return 1\n    if (i, j) not in memo:\n        memo[(i, j)] = chemins(i - 1, j, memo) + chemins(i, j - 1, memo)\n    return memo[(i, j)]',
@@ -454,12 +515,37 @@ function mountMemo(root) {
     '<p>On compte les chemins d’un coin à l’autre d’une grille en avançant d’une case vers la gauche ou vers le haut : <code>chemins(i, j) = chemins(i − 1, j) + chemins(i, j − 1)</code>. Le même sous-problème est rencontré par de nombreux appels : c’est le <b>chevauchement de sous-problèmes</b>. La <b>mémoïsation</b> (dictionnaire) ou le calcul <b>de bas en haut</b> (tableau) évite de les recalculer.</p>' +
     '<div class="opts"><div id="m2-n"></div><div id="m2-m"></div><div class="fld"><span>Méthode</span><div id="m2-mode"></div></div></div>' +
     '<pre class="code" id="m2-code"></pre><div class="verdict" id="m2-msg" aria-live="polite"></div><div id="m2-grid" class="dwrap"></div><div id="m2-st"></div>' +
-    '<h3>Même phénomène avec Fibonacci</h3><div id="m2-fib"></div>';
+    '<h3>Même phénomène avec Fibonacci</h3><div id="m2-fib"></div>' +
+    '<h3>Mémoïsation pas à pas : la pile d’appels</h3><p class="small">On suit la fonction <code>fib(n, memo)</code> récursive : chaque appel attend ses sous-appels (pile), puis range son résultat dans le dictionnaire. La seconde branche de chaque appel est presque toujours déjà en mémoire (cases violettes).</p>' +
+    '<div class="opts"><div id="m2-fn"></div></div>' + stepBar('m2f') +
+    '<div class="verdict" id="m2f-msg" aria-live="polite"></div><div class="stack" id="m2f-stack"></div><div id="m2f-grid" class="dwrap"></div><div class="leg"><span><i style="background:rgba(154,91,0,.38)"></i>appel en cours</span><span><i style="background:#fff;border:2px dashed var(--warn)"></i>appel en attente (pile)</span><span><i style="background:rgba(123,79,194,.28)"></i>résultat réutilisé</span><span><i style="background:rgba(46,109,164,.12)"></i>résultat rangé dans memo</span></div><div id="m2f-st"></div>';
   const n = $('#m2-n'), m = $('#m2-m'); n.append(sliderField('m2-ns', 'Lignes i (0 à n), n', 1, 10, M2.n, v => { M2.n = v; drawMemo(); })); m.append(sliderField('m2-ms', 'Colonnes j (0 à m), m', 1, 10, M2.m, v => { M2.m = v; drawMemo(); }));
   const tb = h('tbody'); [10, 20, 30, 40].forEach(k => tb.append(h('tr', null, h('td', { class: 'm num' }, String(k)), h('td', { class: 'm num' }, fmtN(fibCalls(k))), h('td', { class: 'm num' }, String(fibMemoCalls(k))))));
   $('#m2-fib').append(h('div', { class: 'dwrap' }, h('table', { class: 'dt' }, h('thead', null, h('tr', null, ['n', 'Appels de fib(n) sans mémoire', 'Appels avec dictionnaire'].map(t => h('th', null, t)))), tb)));
-  drawMemo(true);
+  $('#m2-fn').append(sliderField('m2-fns', 'n', 2, 10, M2.fn, v => { M2.fn = v; M2.fk = 0; drawFibTD(); }));
+  const fst = { get k() { return M2.fk; }, set k(v) { M2.fk = v; } };
+  wireSteps('m2f', fst, () => fibTrace(M2.fn).length, () => drawFibTD());
+  drawMemo(true); drawFibTD();
 }
+function drawFibTD() {
+  const n = M2.fn, ev = fibTrace(n), k = Math.min(M2.fk, ev.length); M2.fk = k;
+  const memo = {}; let hits = 0, calls = 0;
+  for (let t = 0; t < k; t++) { const e = ev[t]; if (e.type === 'compute') { memo[e.i] = true; } if (e.type === 'hit') hits++; if (e.type === 'enter' || (e.type === 'compute' && e.i < 2)) calls++; }
+  const last = k > 0 && k < ev.length ? ev[k - 1] : null, done = k === ev.length;
+  const head = h('tr', null, h('th', null, 'i'), Array.from({ length: n + 1 }, (_, i) => h('th', { class: 'num' }, String(i))));
+  const row = h('tr', null, h('th', { class: 'rl' }, 'memo[i]'));
+  for (let i = 0; i <= n; i++) {
+    const cur = last && last.i === i, stk = last && last.stack.includes(i) && !cur;
+    let v = ''; if (memo[i]) { let a = 0, b = 1; for (let j = 0; j < i; j++) { const c = a + b; a = b; b = c; } v = String(a); } else if (cur && last.type === 'enter') v = '?';
+    row.append(h('td', { class: 'pc' + (memo[i] ? ' yes' : '') + (cur ? (last.type === 'hit' ? ' hit' : ' cur') : '') + (stk ? ' stk' : '') }, v));
+  }
+  const box = $('#m2f-grid'); box.innerHTML = ''; box.append(h('table', { class: 'dt gt' }, h('thead', null, head), h('tbody', null, row)));
+  setMsg('#m2f-msg', k === 0 ? 'Prêt : on appelle fib(' + n + '). Avancez pas à pas pour voir les appels, les réutilisations et les résultats rangés dans le dictionnaire.' : done ? 'Terminé : fib(' + n + ') = ' + memoVal(n) + '. Chaque valeur n’a été calculée qu’une fois ; ' + hits + ' résultats ont été lus dans le dictionnaire au lieu d’être recalculés.' : last.log, done ? 'yes' : '');
+  const sk = $('#m2f-stack'); sk.innerHTML = ''; sk.append(h('b', null, 'Pile d’appels :'), h('span', { class: 'seqr' }, last && last.stack.length ? last.stack.map((x, j) => [j ? ' › ' : null, h('span', { class: 'card t1' }, 'fib(' + x + ')')]).flat() : '—'));
+  const sb = $('#m2f-st'); sb.innerHTML = ''; sb.append(stats([['Étape', k + ' / ' + ev.length], ['Appels avec calcul', String(calls)], ['Réutilisations (mémo)', String(hits)], ['Sans mémoïsation', fmtN(fibCalls(n)) + ' appels']]));
+  updSteps('m2f', k, ev.length);
+}
+function memoVal(n) { let a = 0, b = 1; for (let j = 0; j < n; j++) { const c = a + b; a = b; b = c; } return a; }
 function drawMemo(full) {
   const { n, m, mode } = M2, g = gridInfo(n, m);
   if (full || true) { const mb = $('#m2-mode'); mb.innerHTML = ''; mb.append(chipsRow([['naif', 'Récursif naïf'], ['memo', 'Mémoïsation'], ['bas', 'De bas en haut']], mode, k => { M2.mode = k; drawMemo(); }, 'Méthode')); }
@@ -481,49 +567,68 @@ function drawMemo(full) {
   const sb = $('#m2-st'); sb.innerHTML = '';
   sb.append(stats([['Résultat', fmtN(g.answer)], ['Sous-problèmes distincts', mode === 'bas' ? String(cells) : String(called)], ['Appels', mode === 'naif' ? fmtN(g.total) : mode === 'memo' ? String(g.memoCalls) : String(cells)], ['Mémoire', mode === 'naif' ? 'pile : profondeur ' + (n + m) : mode === 'memo' ? 'dictionnaire : ' + called + ' entrées' : 'tableau : ' + cells + ' cases (deux lignes suffiraient : ' + 2 * (m + 1) + ')']]));
 }
-WORKSHOPS.push({ id: 's2', title: 'Mémoïsation', hint: 'Comparez le calcul récursif naïf, la mémoïsation par dictionnaire et le calcul de bas en haut.', mount: mountMemo, reset: () => { Object.assign(M2, { n: 4, m: 4, mode: 'naif' }); } });
+WORKSHOPS.push({ id: 's2', title: 'Mémoïsation', hint: 'Comparez le calcul récursif naïf, la mémoïsation par dictionnaire et le calcul de bas en haut.', mount: mountMemo, reset: () => { Object.assign(M2, { n: 4, m: 4, mode: 'naif', fn: 6, fk: 0 }); } });
 
-/* ================= Atelier 3 : partition équilibrée ================= */
-const P3 = { txt: '3, 1, 4, 2, 2', k: 0, rec: false };
+/* ================= Atelier 3 : partition équilibrée et somme cible ================= */
+const P3 = { txt: '3, 1, 4, 2, 2', k: 0, rec: false, mode: 'part', T: 9 };
+const P3PRE = { part: ['3, 1, 4, 2, 2', '8, 6, 5, 3', '7, 3, 2, 5, 8', '9, 7, 5, 3, 1', '1, 5, 11, 5', '7, 7, 7'], cible: [['3, 34, 4, 12, 5, 2', 9], ['3, 5, 7', 4], ['7, 3, 9, 5, 11, 2', 27]] };
+const P3CODE = {
+  part: 'def partition(t):\n    S = sum(t)\n    possible = {0}                 # sommes atteignables (stockées dans un ensemble)\n    for x in t:\n        possible |= {s + x for s in possible if s + x <= S // 2}\n    meilleure = max(possible)\n    return S - 2 * meilleure        # écart minimal entre les deux groupes\n\n# Variante sur une seule ligne de booléens : s parcouru par ordre DÉCROISSANT\ndef partition_ligne(t):\n    S = sum(t)\n    atteignable = [True] + [False] * (S // 2)\n    for x in t:\n        for s in range(S // 2, x - 1, -1):\n            if atteignable[s - x]:\n                atteignable[s] = True\n    meilleure = max(s for s in range(S // 2 + 1) if atteignable[s])\n    return S - 2 * meilleure',
+  cible: 'def somme_possible(t, cible):\n    n = len(t)\n    P = [[False] * (cible + 1) for _ in range(n + 1)]\n    P[0][0] = True\n    for i in range(1, n + 1):\n        for s in range(cible + 1):\n            P[i][s] = P[i - 1][s] or (t[i - 1] <= s and P[i - 1][s - t[i - 1]])\n    return P[n][cible]\n\n# Variante « bitset » : le bit s de l\'entier b vaut 1 si s est atteignable\ndef somme_possible_bits(t, cible):\n    b = 1\n    for x in t:\n        b |= b << x\n    return (b >> cible) & 1 == 1'
+};
 function p3Arr() { const a = P3.txt.split(/[,\s;]+/).filter(s => /^\d{1,2}$/.test(s)).map(Number).filter(v => v > 0).slice(0, 8); return a; }
 function mountPart(root) {
-  root.innerHTML = '<h2>Partition équilibrée</h2>' +
-    '<p>On veut répartir un tableau d’entiers positifs en deux groupes dont les sommes sont <b>aussi proches que possible</b>. Pour une somme totale S, il suffit de savoir quelles sommes s ≤ S/2 peuvent être formées avec un sous-ensemble des éléments. Sous-problème : <code>possible(i, s)</code> = « avec les i premiers éléments, on peut former la somme s ».</p>' +
+  root.innerHTML = '<h2>Partition équilibrée et somme cible</h2>' +
+    '<p>Deux problèmes sur un tableau d’entiers positifs, résolus par le même tableau de booléens. <b>Somme cible</b> : existe-t-il un sous-ensemble de somme exactement T ? <b>Partition équilibrée</b> : répartir les éléments en deux groupes dont les sommes sont <b>aussi proches que possible</b> ; pour une somme totale S, il suffit de savoir quelles sommes s ≤ S/2 peuvent être formées. Sous-problème commun : <code>possible(i, s)</code> = « avec les i premiers éléments, on peut former la somme s ».</p>' +
     '<div class="formula">possible(i, s) = possible(i − 1, s) <b>ou</b> (s ≥ t[i−1] <b>et</b> possible(i − 1, s − t[i−1]))</div>' +
-    '<div class="opts"><div class="fld"><span>Tableau</span><div id="p3-pre"></div></div><label class="fld"><span>Entiers positifs (2 à 8 valeurs, de 1 à 99)</span><input type="text" id="p3-t" autocomplete="off" aria-label="Tableau d’entiers"></label></div>' +
+    '<div class="opts"><div class="fld"><span>Problème</span><div id="p3-mode"></div></div><div class="fld"><span>Exemples</span><div id="p3-pre"></div></div></div>' +
+    '<div class="opts"><label class="fld"><span>Entiers positifs (2 à 8 valeurs, de 1 à 99)</span><input type="text" id="p3-t" autocomplete="off" aria-label="Tableau d’entiers"></label><label class="fld" id="p3-Tf"><span>Somme cible T (0 à 60)</span><input type="number" id="p3-T" min="0" max="60" style="width:100px" aria-label="Somme cible"></label></div>' +
     stepBar('p3') + '<div class="verdict" id="p3-msg" aria-live="polite"></div><div id="p3-grid" class="dwrap"></div><div id="p3-st"></div><div id="p3-res"></div>' +
-    '<h3>Code</h3><pre class="code">def partition(t):\n    S = sum(t)\n    possible = {0}                 # sommes atteignables (stockées dans un ensemble)\n    for x in t:\n        possible |= {s + x for s in possible if s + x &lt;= S // 2}\n    meilleure = max(possible)\n    return S - 2 * meilleure        # écart minimal entre les deux groupes</pre>';
-  $('#p3-t').value = P3.txt;
+    '<h3>Code</h3><pre class="code" id="p3-code"></pre>';
   $('#p3-t').addEventListener('input', e => { P3.txt = e.target.value; P3.k = 0; P3.rec = false; drawPart(); });
+  $('#p3-T').addEventListener('input', e => { const v = parseInt(e.target.value, 10); P3.T = isNaN(v) ? 0 : clampv(v, 0, 60); P3.k = 0; drawPart(); });
   wireSteps('p3', P3, () => p3Arr().length + 1, () => { drawPart(); });
-  const pr = $('#p3-pre'); pr.append(chipsRow([['3, 1, 4, 2, 2', '3, 1, 4, 2, 2'], ['8, 6, 5, 3', '8, 6, 5, 3'], ['7, 3, 2, 5, 8', '7, 3, 2, 5, 8'], ['9, 7, 5, 3, 1', '9, 7, 5, 3, 1']], '', v => { P3.txt = v; P3.k = 0; P3.rec = false; $('#p3-t').value = v; drawPart(); }, 'Exemples'));
-  drawPart();
+  drawPart(true);
 }
-function drawPart() {
+function drawPart(full) {
+  const cible = P3.mode === 'cible';
+  if (full) {
+    const mb = $('#p3-mode'); mb.innerHTML = ''; mb.append(chipsRow([['part', 'Partition équilibrée'], ['cible', 'Somme cible']], P3.mode, k => { P3.mode = k; P3.k = 0; if (k === 'cible') { P3.txt = P3PRE.cible[0][0]; P3.T = P3PRE.cible[0][1]; } else P3.txt = P3PRE.part[0]; drawPart(true); }, 'Problème'));
+    const pr = $('#p3-pre'); pr.innerHTML = '';
+    if (cible) pr.append(chipsRow(P3PRE.cible.map((p, i) => [i, '[' + p[0] + '], T = ' + p[1]]), -1, i => { P3.txt = P3PRE.cible[i][0]; P3.T = P3PRE.cible[i][1]; P3.k = 0; drawPart(true); }, 'Exemples'));
+    else pr.append(chipsRow(P3PRE.part.map(v => [v, v]), -1, v => { P3.txt = v; P3.k = 0; drawPart(true); }, 'Exemples'));
+    $('#p3-t').value = P3.txt; $('#p3-T').value = P3.T; $('#p3-Tf').hidden = !cible;
+    $('#p3-code').textContent = P3CODE[P3.mode];
+  }
   const t = p3Arr(), box = $('#p3-grid'); box.innerHTML = '';
-  if (t.length < 2 || t.reduce((a, b) => a + b, 0) > 400) { setMsg('#p3-msg', 'Saisissez entre 2 et 8 entiers positifs.', 'warn'); $('#p3-st').innerHTML = ''; $('#p3-res').innerHTML = ''; return; }
-  const r = partition(t), n = t.length, k = Math.min(P3.k, n + 1); P3.k = k;
-  const rows = Math.min(k, n); // lignes calculées : 0..rows
-  // chemin de reconstruction
-  const pathCells = {}; if (k === n + 1) { let s = r.best; for (let i = n; i >= 1; i--) { pathCells[i + ',' + s] = true; if (r.dp[i - 1][s]) continue; s -= t[i - 1]; } pathCells['0,' + s] = true; }
+  if (t.length < 2 || t.reduce((a, b) => a + b, 0) > 400) { setMsg('#p3-msg', 'Saisissez entre 2 et 8 entiers positifs.', 'warn'); $('#p3-st').innerHTML = ''; $('#p3-res').innerHTML = ''; updSteps('p3', 0, 0); return; }
+  const n = t.length, S = t.reduce((a, b) => a + b, 0), H = cible ? P3.T : Math.floor(S / 2), dp = subsetTable(t, H), k = Math.min(P3.k, n + 1); P3.k = k;
+  let best = null; if (cible) { if (dp[n][H]) best = H; } else { best = H; while (!dp[n][best]) best--; }
+  const tr0 = best !== null ? subsetTrace(t, dp, best) : null;
+  const rows = Math.min(k, n);
+  const pathCells = {}; if (k === n + 1) { if (tr0) tr0.cells.forEach(c => { pathCells[c[0] + ',' + c[1]] = true; }); else pathCells[n + ',' + H] = true; }
   const tb = h('tbody');
   for (let i = 0; i <= rows; i++) {
     const tr = h('tr', null, h('th', { class: 'rl' }, i === 0 ? 'aucun élément' : 't[' + (i - 1) + '] = ' + t[i - 1]));
-    for (let s = 0; s <= r.H; s++) { const ok = r.dp[i][s]; tr.append(h('td', { class: 'pc' + (ok ? ' yes' : '') + (pathCells[i + ',' + s] ? ' path' : '') + (i === rows && k <= n ? ' cur' : '') }, ok ? '✓' : '·')); }
+    for (let s = 0; s <= H; s++) { const ok = dp[i][s]; tr.append(h('td', { class: 'pc' + (ok ? ' yes' : '') + (pathCells[i + ',' + s] ? ' path' : '') + (i === rows && k <= n ? ' cur' : '') }, ok ? '✓' : '·')); }
     tb.append(tr);
   }
-  box.append(h('table', { class: 'dt gt' }, h('thead', null, h('tr', null, h('th', null, 'i \\ s'), Array.from({ length: r.H + 1 }, (_, s) => h('th', { class: 'num' }, String(s))))), tb));
+  box.append(h('table', { class: 'dt gt' }, h('thead', null, h('tr', null, h('th', null, 'i \\ s'), Array.from({ length: H + 1 }, (_, s) => h('th', { class: 'num' }, String(s))))), tb));
   let msg;
-  if (k === 0) msg = 'Ligne 0 : sans aucun élément, seule la somme 0 est atteignable. S = ' + r.S + ', on cherche une somme s ≤ S/2 = ' + r.H + '.';
-  else if (k <= n) { const added = []; for (let s = 0; s <= r.H; s++) if (r.dp[k][s] && !r.dp[k - 1][s]) added.push(s); msg = 'Ligne ' + k + ' (élément ' + t[k - 1] + ') : on garde les sommes de la ligne précédente et on ajoute celles obtenues en y ajoutant ' + t[k - 1] + (added.length ? ' : nouvelles sommes ' + added.join(', ') + '.' : ' : aucune nouvelle somme.'); }
-  else msg = 'Reconstruction : on part de la plus grande somme atteignable s = ' + r.best + ' ≤ ' + r.H + ' sur la dernière ligne et on remonte ; si la case du dessus est vraie, l’élément n’est pas utilisé, sinon on le prend et on retranche sa valeur.';
-  setMsg('#p3-msg', msg, k === n + 1 ? 'yes' : '');
-  const st = $('#p3-st'); st.innerHTML = ''; st.append(stats([['Somme totale S', String(r.S)], ['S / 2', String(r.H)], ['Cases calculées', String((rows + 1) * (r.H + 1)) + ' / ' + (n + 1) * (r.H + 1)]]));
+  if (k === 0) msg = 'Ligne 0 : sans aucun élément, seule la somme 0 est atteignable. ' + (cible ? 'On veut savoir si la somme T = ' + H + ' est atteignable : colonnes de 0 à ' + H + '.' : 'S = ' + S + ', on cherche une somme s ≤ S/2 = ' + H + '.');
+  else if (k <= n) { const added = []; for (let s = 0; s <= H; s++) if (dp[k][s] && !dp[k - 1][s]) added.push(s); msg = 'Ligne ' + k + ' (élément ' + t[k - 1] + ') : on garde les sommes de la ligne précédente et on ajoute celles obtenues en y ajoutant ' + t[k - 1] + (added.length ? ' : nouvelles sommes ' + added.join(', ') + '.' : ' : aucune nouvelle somme.'); }
+  else if (cible && best === null) msg = 'La case (' + n + ', ' + H + ') est fausse : aucun sous-ensemble n’a pour somme ' + H + '. Il n’y a rien à reconstruire.';
+  else msg = 'Reconstruction : on part de ' + (cible ? 'la case (' + n + ', ' + H + ')' : 'la plus grande somme atteignable s = ' + best + ' ≤ ' + H + ' sur la dernière ligne') + ' et on remonte ; si la case du dessus est vraie, l’élément n’est pas utilisé, sinon on le prend et on retranche sa valeur.';
+  setMsg('#p3-msg', msg, k === n + 1 ? (best === null ? 'warn' : 'yes') : '');
+  const st = $('#p3-st'); st.innerHTML = ''; st.append(stats([['Somme totale S', String(S)], [cible ? 'Cible T' : 'S / 2', String(H)], ['Cases calculées', String((rows + 1) * (H + 1)) + ' / ' + (n + 1) * (H + 1)], ['Sous-ensembles à énumérer', fmtN(2 ** n)]]));
   const rs = $('#p3-res'); rs.innerHTML = '';
-  if (k === n + 1) rs.append(h('div', { class: 'verdict' }, 'Meilleure somme atteignable : ' + r.best + '. Groupe 1 : {' + r.take.map(i => t[i]).join(', ') + '} (somme ' + r.best + '), groupe 2 : {' + r.rest.map(i => t[i]).join(', ') + '} (somme ' + (r.S - r.best) + '). Écart minimal : ' + r.diff + '.'));
+  if (k === n + 1) {
+    if (cible) rs.append(h('div', { class: 'verdict ' + (best === null ? 'no' : 'yes') }, best === null ? 'La somme ' + H + ' n’est pas atteignable avec ces éléments.' : 'La somme ' + H + ' est atteignable : ' + (tr0.take.map(i => t[i]).join(' + ') || '0 (ensemble vide)') + ' = ' + H + '.'));
+    else { const rest = t.map((_, i) => i).filter(i => !tr0.take.includes(i)); rs.append(h('div', { class: 'verdict' }, 'Meilleure somme atteignable : ' + best + '. Groupe 1 : {' + tr0.take.map(i => t[i]).join(', ') + '} (somme ' + best + '), groupe 2 : {' + rest.map(i => t[i]).join(', ') + '} (somme ' + (S - best) + '). Écart minimal : ' + (S - 2 * best) + '.')); }
+  }
   updSteps('p3', k, n + 1);
 }
-WORKSHOPS.push({ id: 's3', title: 'Partition équilibrée', hint: 'Remplissez le tableau des sommes atteignables ligne par ligne puis reconstruisez la partition.', mount: mountPart, reset: () => { Object.assign(P3, { txt: '3, 1, 4, 2, 2', k: 0, rec: false }); } });
+WORKSHOPS.push({ id: 's3', title: 'Partition et somme cible', hint: 'Remplissez le tableau des sommes atteignables ligne par ligne puis reconstruisez la partition ou le sous-ensemble de somme cible.', mount: mountPart, reset: () => { Object.assign(P3, { txt: '3, 1, 4, 2, 2', k: 0, rec: false, mode: 'part', T: 9 }); } });
 
 /* ================= Atelier 4 : tâches pondérées ================= */
 const S4 = { set: 'a', seed: 1, view: 'opt', k: 0 };
@@ -540,7 +645,7 @@ function mountSched(root) {
 }
 function drawSched(full) {
   if (full) {
-    const sb = $('#s4-set'); sb.innerHTML = ''; sb.append(chipsRow([['a', 'Instance A'], ['b', 'Instance B'], ['c', 'Instance C'], ['alea', 'Aléatoire']], S4.set, k => { if (k === 'alea' && S4.set === 'alea') S4.seed++; S4.set = k; S4.k = 0; drawSched(true); }, 'Instance'));
+    const sb = $('#s4-set'); sb.innerHTML = ''; sb.append(chipsRow([['a', 'Instance A'], ['b', 'Instance B'], ['c', 'Instance C'], ['d', 'Instance D'], ['alea', 'Aléatoire']], S4.set, k => { if (k === 'alea' && S4.set === 'alea') S4.seed++; S4.set = k; S4.k = 0; drawSched(true); }, 'Instance'));
     const vb = $('#s4-view'); vb.innerHTML = ''; vb.append(chipsRow([['opt', 'Optimum (programmation dynamique)'], ['poids', 'Glouton : plus gros poids'], ['fin', 'Glouton : fin la plus tôt']], S4.view, k => { S4.view = k; drawSched(); }, 'Vue'));
   }
   const tasks = s4Tasks(), r = schedule(tasks), n = r.T.length, k = Math.min(S4.k, n); S4.k = k;
@@ -576,7 +681,7 @@ WORKSHOPS.push({ id: 's4', title: 'Tâches pondérées', hint: 'Calculez opt(i) 
 
 /* ================= Atelier 5 : PLSC et distance d'édition ================= */
 const W5 = { algo: 'lcs', a: 'ABCBDAB', b: 'BDCABA', k: 0 };
-const W5PRE = { lcs: [['ABCBDAB', 'BDCABA'], ['ALGORITHME', 'LOGARITHME'], ['AGGTAB', 'GXTXAYB']], lev: [['KITTEN', 'SITTING'], ['CHIEN', 'CHAT'], ['SUITE', 'SUITES']] };
+const W5PRE = { lcs: [['ABCBDAB', 'BDCABA'], ['ALGORITHME', 'LOGARITHME'], ['AGGTAB', 'GXTXAYB'], ['DYNAMIQUE', 'DYNAMITE']], lev: [['KITTEN', 'SITTING'], ['CHIEN', 'CHAT'], ['SUITE', 'SUITES'], ['NICE', 'LIDAR'], ['CHIEN', 'NICHE']] };
 function mountWords(root) {
   root.innerHTML = '<h2>Plus longue sous-suite commune et distance d’édition</h2>' +
     '<p>Deux problèmes sur deux mots a et b, résolus par le même type de tableau T[i][j], qui traite les i premières lettres de a et les j premières de b. La <b>plus longue sous-suite commune</b> (PLSC) cherche la plus longue suite de lettres apparaissant dans le même ordre (pas forcément consécutives) dans les deux mots. La <b>distance d’édition</b> (Levenshtein) est le nombre minimal d’insertions, suppressions et remplacements d’une lettre pour passer de a à b.</p>' +
@@ -643,7 +748,7 @@ function mountFloyd(root) {
 function drawFloyd(full) {
   const g = GRAPHS[F6.g], n = g.n, W = graphMatrix(g), res = floyd(W), k = Math.min(F6.k, n); F6.k = k;
   if (full) {
-    const gb = $('#f6-g'); gb.innerHTML = ''; gb.append(chipsRow([['g1', 'Graphe à 5 sommets'], ['g2', 'Graphe à 4 sommets']], F6.g, x => { F6.g = x; F6.k = 0; F6.src = 0; F6.dst = GRAPHS[x].n - 1; drawFloyd(true); }, 'Graphe'));
+    const gb = $('#f6-g'); gb.innerHTML = ''; gb.append(chipsRow([['g1', 'Graphe à 5 sommets'], ['g2', 'Graphe à 4 sommets'], ['g3', 'Arcs de poids négatif'], ['g4', 'Cycle absorbant']], F6.g, x => { F6.g = x; F6.k = 0; F6.src = 0; F6.dst = GRAPHS[x].n - 1; drawFloyd(true); }, 'Graphe'));
     const sb = $('#f6-s'); sb.innerHTML = ''; sb.append(chipsRow(g.names.map((x, i) => [i, x]), F6.src, i => { F6.src = i; drawFloyd(); }, 'Départ'));
     const db = $('#f6-d'); db.innerHTML = ''; db.append(chipsRow(g.names.map((x, i) => [i, x]), F6.dst, i => { F6.dst = i; drawFloyd(); }, 'Arrivée'));
   }
@@ -665,13 +770,152 @@ function drawFloyd(full) {
   let msg;
   if (k === 0) msg = 'D₀ : les poids des arcs directs (∞ s’il n’y a pas d’arc), 0 sur la diagonale. Aucun sommet intermédiaire n’est encore autorisé.';
   else msg = 'D' + k + ' : on autorise ' + g.names.slice(0, k).join(', ') + ' comme intermédiaires (le sommet ' + g.names[k - 1] + ' vient d’être ajouté). ' + (step.changed.length ? step.changed.length + ' distance' + (step.changed.length > 1 ? 's' : '') + ' améliorée' + (step.changed.length > 1 ? 's' : '') + ' (cases orange) : ' + step.changed.map(c => g.names[c[0]] + '→' + g.names[c[1]] + ' ' + (prev.D[c[0]][c[1]] === Infinity ? '∞' : prev.D[c[0]][c[1]]) + ' → ' + step.D[c[0]][c[1]]).join(', ') + '.' : 'Aucune distance ne s’améliore.');
-  setMsg('#f6-msg', msg, k === n ? 'yes' : '');
+  setMsg('#f6-msg', msg, k === n ? (res.D.some((r, i) => r[i] < 0) ? 'no' : 'yes') : '');
   const pb = $('#f6-path'); pb.innerHTML = '';
-  const dist = res.D[F6.src][F6.dst];
+  const dist = res.D[F6.src][F6.dst], negc = res.D.some((r, i) => r[i] < 0);
+  if (k === n && negc) { pb.append(h('div', { class: 'verdict no' }, 'Cycle de poids négatif (cycle absorbant) détecté : au moins une case de la diagonale est négative (' + g.names.filter((_, i) => res.D[i][i] < 0).join(', ') + '). En tournant dans ce cycle, on rend un chemin aussi court que l’on veut : les plus courtes distances ne sont pas définies et l’algorithme ne s’applique pas.')); updSteps('f6', k, n); return; }
   pb.append(h('div', { class: 'verdict' + (pth || k < n ? '' : ' warn') }, k < n ? 'Terminez le calcul (« Tout calculer ») pour reconstruire un chemin à partir des informations calculées.' : pth ? 'Plus court chemin de ' + g.names[F6.src] + ' à ' + g.names[F6.dst] + ' : ' + pth.map(i => g.names[i]).join(' → ') + ', de longueur ' + dist + '. (Le chemin est reconstruit à partir de l’information calculée : pour chaque paire, le premier sommet à suivre. Il est tracé en vert dans le graphe.)' : 'Aucun chemin de ' + g.names[F6.src] + ' à ' + g.names[F6.dst] + '.'));
   updSteps('f6', k, n);
 }
 WORKSHOPS.push({ id: 's6', title: 'Floyd-Warshall', hint: 'Autorisez les sommets un par un comme intermédiaires et suivez l’évolution de la matrice des distances.', mount: mountFloyd, reset: () => { Object.assign(F6, { g: 'g1', k: 0, src: 0, dst: 4 }); } });
+
+/* ================= Atelier : ensemble indépendant de poids maximal ================= */
+const W7 = { txt: '2 9 6 5 12 3', k: 0 };
+function w7Arr() { return W7.txt.split(/[,\s;]+/).filter(x => /^\d{1,2}$/.test(x)).map(Number).slice(0, 12); }
+function mountMwis(root) {
+  root.innerHTML = '<h2>Ensemble indépendant de poids maximal sur un chemin</h2>' +
+    '<p>Les sommets d’un chemin v₁ — v₂ — … — vₙ portent des poids positifs. On veut choisir des sommets <b>deux à deux non adjacents</b> de poids total maximal. Sous-problème : <code>A[i]</code> = meilleur poids avec les i premiers sommets. Pour le dernier sommet vᵢ : soit on ne le prend pas (A[i − 1]), soit on le prend et vᵢ₋₁ est interdit (A[i − 2] + wᵢ).</p>' +
+    '<div class="formula">A[0] = 0 ; A[1] = w₁ ; A[i] = max( A[i − 1] , A[i − 2] + wᵢ )</div>' +
+    '<div class="opts"><div class="fld"><span>Exemples</span><div id="w7-pre"></div></div><label class="fld"><span>Poids des sommets (1 à 12 entiers de 0 à 99)</span><input type="text" id="w7-t" autocomplete="off" aria-label="Poids des sommets"></label></div>' +
+    stepBar('w7') + '<div class="stagebox gscroll" id="w7-svg"></div><div class="verdict" id="w7-msg" aria-live="polite"></div><div id="w7-grid" class="dwrap"></div><div id="w7-st"></div><div id="w7-res"></div>' +
+    '<h3>Code</h3><pre class="code">def mwis(w):\n    n = len(w)\n    A = [0] * (n + 1)\n    if n:\n        A[1] = w[0]\n    for i in range(2, n + 1):\n        A[i] = max(A[i - 1], A[i - 2] + w[i - 1])\n    # reconstruction : positions choisies\n    S, i = [], n\n    while i &gt;= 1:\n        if i == 1 or A[i - 2] + w[i - 1] &gt; A[i - 1]:\n            S.append(i)\n            i -= 2\n        else:\n            i -= 1\n    return A[n], S[::-1]</pre>';
+  $('#w7-t').value = W7.txt;
+  $('#w7-t').addEventListener('input', e => { W7.txt = e.target.value; W7.k = 0; drawMwis(); });
+  $('#w7-pre').append(chipsRow([['2 9 6 5 12 3', '2 9 6 5 12 3'], ['3 5 3', '3 5 3 (le glouton échoue)'], ['5 1 8 3 9 2 7 4 6 1', '10 sommets'], ['4 9 8 1 6 7 2', '4 9 8 1 6 7 2']], '', v => { W7.txt = v; W7.k = 0; $('#w7-t').value = v; drawMwis(); }, 'Exemples'));
+  wireSteps('w7', W7, () => w7Arr().length, () => drawMwis());
+  drawMwis();
+}
+function drawMwis() {
+  const w = w7Arr(), n = w.length, box = $('#w7-grid'); box.innerHTML = '';
+  if (!n) { setMsg('#w7-msg', 'Saisissez au moins un poids (entier de 0 à 99).', 'warn'); $('#w7-svg').innerHTML = ''; $('#w7-st').innerHTML = ''; $('#w7-res').innerHTML = ''; updSteps('w7', 0, 0); return; }
+  const r = mwis(w), k = Math.min(W7.k, n); W7.k = k;
+  const rec = k === n, filled = rec ? n : Math.min(k + 1, n), cur = !rec && k >= 1 ? k + 1 : null, gr = mwisGreedy(w);
+  const onPath = {}; if (rec) r.path.forEach(i => { onPath[i] = true; });
+  const Wd = 40 + 60 * n, svg = sv('svg', { viewBox: '0 0 ' + Wd + ' 84', class: 'nsvg', style: 'max-width:' + Wd + 'px', role: 'img', 'aria-label': 'Chemin pondéré' });
+  for (let i = 0; i + 1 < n; i++) svg.append(sv('line', { x1: 40 + 60 * i + 18, y1: 36, x2: 40 + 60 * (i + 1) - 18, y2: 36, stroke: '#9aa3ad', 'stroke-width': 2 }));
+  w.forEach((x, i) => { const on = rec && r.chosen.includes(i + 1), c = cur === i + 1; svg.append(sv('circle', { cx: 40 + 60 * i, cy: 36, r: 18, fill: on ? '#2e8b3a' : '#fff', stroke: c ? '#9a5b00' : on ? '#1e7a2e' : '#33475b', 'stroke-width': c ? 3.5 : 2 }), sv('text', { x: 40 + 60 * i, y: 41, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: on ? '#fff' : '#111' }, x), sv('text', { x: 40 + 60 * i, y: 74, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, 'v' + (i + 1))); });
+  const sb = $('#w7-svg'); sb.innerHTML = ''; sb.append(svg);
+  const head = h('tr', null, h('th', null, 'i'), Array.from({ length: n + 1 }, (_, i) => h('th', { class: 'num' }, String(i))));
+  const rw = h('tr', null, h('th', { class: 'rl' }, 'poids wᵢ'), Array.from({ length: n + 1 }, (_, i) => h('td', { class: 'pc' + (cur === i ? ' dep' : '') }, i ? String(w[i - 1]) : '—')));
+  const ra = h('tr', null, h('th', { class: 'rl' }, 'A[i]'), Array.from({ length: n + 1 }, (_, i) => h('td', { class: 'pc' + (i <= filled ? ' yes' : '') + (cur === i ? ' cur' : '') + (cur && (i === cur - 1 || i === cur - 2) ? ' dep' : '') + (onPath[i] ? ' path' : '') }, i <= filled ? String(r.A[i]) : '')));
+  box.append(h('table', { class: 'dt gt' }, h('thead', null, head), h('tbody', null, rw, ra)));
+  let msg;
+  if (rec) msg = 'Reconstruction : on remonte depuis A[' + n + '] ; si A[i − 1] ≥ A[i − 2] + wᵢ, le sommet i n’est pas pris et on passe à i − 1, sinon il est pris et on saute à i − 2 (son voisin est interdit). Cases encadrées en vert, sommets retenus en vert.';
+  else if (!cur) msg = 'Cas de base : A[0] = 0 (aucun sommet)' + (n >= 1 ? ' et A[1] = w₁ = ' + w[0] : '') + '. Avancez pour calculer A[2], A[3], … de gauche à droite.';
+  else { const x = r.A[cur - 1], a = r.A[cur - 2], y = a + w[cur - 1]; msg = 'A[' + cur + '] = max(A[' + (cur - 1) + '], A[' + (cur - 2) + '] + w' + cur + ') = max(' + x + ', ' + a + ' + ' + w[cur - 1] + ') = max(' + x + ', ' + y + ') = ' + r.A[cur] + ' : ' + (y > x ? 'prendre le sommet ' + cur + ' est meilleur.' : 'on ne prend pas le sommet ' + cur + '.'); }
+  setMsg('#w7-msg', msg, rec ? 'yes' : '');
+  const st = $('#w7-st'); st.innerHTML = ''; st.append(stats([['Optimum (prog. dynamique)', rec ? String(r.total) : '?'], ['Glouton : plus gros poids', String(gr.total)], ['Cases calculées', (filled + 1) + ' / ' + (n + 1)], ['Appels sans mémoïsation', fmtN(mwisNaive(n))]]));
+  const rs = $('#w7-res'); rs.innerHTML = '';
+  if (rec) rs.append(h('div', { class: 'verdict' }, 'Poids maximal : ' + r.total + ', avec les sommets ' + (r.chosen.map(i => 'v' + i + ' (' + w[i - 1] + ')').join(', ') || 'aucun') + '.'),
+    h('div', { class: 'verdict' + (gr.total < r.total ? ' warn' : '') }, 'Glouton « plus gros poids d’abord, puis exclure ses voisins » : ' + (gr.chosen.map(i => 'v' + i).join(', ') || 'aucun') + ', poids ' + gr.total + '. ' + (gr.total < r.total ? 'Il n’est pas optimal ici : son premier choix interdit deux voisins dont la somme était meilleure.' : 'Il atteint l’optimum sur cet exemple, mais ce n’est pas garanti : essayez « 3 5 3 ».')));
+  updSteps('w7', k, n);
+}
+WORKSHOPS.push({ id: 'mwis', title: 'Ensemble indépendant', hint: 'Choisissez des sommets non adjacents de poids maximal : remplissez A[i] de gauche à droite puis reconstruisez la solution.', mount: mountMwis, reset: () => { Object.assign(W7, { txt: '2 9 6 5 12 3', k: 0 }); } });
+
+/* ================= Atelier : rendu de monnaie ================= */
+const C8 = { txt: '1 3 4', S: 6, k: 0 };
+function c8Coins() { return [...new Set(C8.txt.split(/[,\s;]+/).filter(x => /^\d{1,2}$/.test(x)).map(Number).filter(v => v >= 1 && v <= 50))].sort((a, b) => a - b).slice(0, 6); }
+function mountCoin(root) {
+  root.innerHTML = '<h2>Rendu de monnaie</h2>' +
+    '<p>On doit rendre une somme S avec le <b>moins de pièces possible</b>, chaque valeur de pièce étant disponible en quantité illimitée. Sous-problème : <code>M[s]</code> = nombre minimal de pièces pour rendre s. Dans une solution optimale pour s, si c est une des pièces utilisées, le reste rend s − c de façon optimale.</p>' +
+    '<div class="formula">M[0] = 0 ; M[s] = 1 + min { M[s − c] : pièce c ≤ s } ; M[s] = ∞ si aucune combinaison ne convient</div>' +
+    '<div class="opts"><div class="fld"><span>Exemples</span><div id="c8-pre"></div></div></div>' +
+    '<div class="opts"><label class="fld"><span>Valeurs des pièces (1 à 6 entiers de 1 à 50)</span><input type="text" id="c8-t" autocomplete="off" aria-label="Valeurs des pièces"></label><div id="c8-S"></div></div>' +
+    stepBar('c8') + '<div class="verdict" id="c8-msg" aria-live="polite"></div><div id="c8-grid" class="dwrap"></div><div id="c8-st"></div><div id="c8-res"></div>' +
+    '<h3>Code</h3><pre class="code">def rendu(pieces, S):\n    INF = float(\'inf\')\n    M = [0] + [INF] * S\n    for s in range(1, S + 1):\n        for c in pieces:\n            if c &lt;= s and M[s - c] + 1 &lt; M[s]:\n                M[s] = M[s - c] + 1\n    return M[S]          # INF si impossible\n\n# Version mémoïsée (dictionnaire)\ndef rendu_memo(pieces, s, memo={}):\n    if s == 0:\n        return 0\n    if s not in memo:\n        memo[s] = 1 + min([rendu_memo(pieces, s - c, memo) for c in pieces if c &lt;= s],\n                          default=float(\'inf\'))\n    return memo[s]</pre>';
+  $('#c8-t').addEventListener('input', e => { C8.txt = e.target.value; C8.k = 0; drawCoin(); });
+  $('#c8-pre').append(chipsRow([['1 3 4|6', '{1, 3, 4}, S = 6'], ['1 2 5 10 20 50|38', 'Euros, S = 38'], ['1 5 12|15', '{1, 5, 12}, S = 15'], ['5 10|7', '{5, 10}, S = 7 (impossible)']], '', v => { const [c, S] = v.split('|'); C8.txt = c; C8.S = +S; C8.k = 0; drawCoin(true); }, 'Exemples'));
+  wireSteps('c8', C8, () => C8.S + 1, () => drawCoin());
+  drawCoin(true);
+}
+function drawCoin(full) {
+  if (full) { $('#c8-t').value = C8.txt; const sb = $('#c8-S'); sb.innerHTML = ''; sb.append(sliderField('c8-Ss', 'Somme à rendre S', 1, 40, C8.S, v => { C8.S = v; C8.k = 0; drawCoin(); })); }
+  const coins = c8Coins(), S = C8.S, box = $('#c8-grid'); box.innerHTML = '';
+  if (!coins.length) { setMsg('#c8-msg', 'Saisissez au moins une valeur de pièce (entier de 1 à 50).', 'warn'); $('#c8-st').innerHTML = ''; $('#c8-res').innerHTML = ''; updSteps('c8', 0, 0); return; }
+  const M = coinTable(coins, S), k = Math.min(C8.k, S + 1); C8.k = k;
+  const rec = k === S + 1, filled = Math.min(k, S), cur = !rec && k >= 1 ? k : null, tr = rec ? coinTrace(coins, M, S) : null, onPath = {};
+  if (rec) (tr ? tr.path : [S]).forEach(s => { onPath[s] = true; });
+  const deps = cur ? coins.filter(c => c <= cur).map(c => cur - c) : [];
+  const head = h('tr', null, h('th', null, 's'), Array.from({ length: S + 1 }, (_, s) => h('th', { class: 'num' }, String(s))));
+  const row = h('tr', null, h('th', { class: 'rl' }, 'M[s]'), Array.from({ length: S + 1 }, (_, s) => h('td', { class: 'pc' + (s <= filled ? ' yes' : '') + (cur === s ? ' cur' : '') + (deps.includes(s) ? ' dep' : '') + (onPath[s] ? ' path' : '') }, s <= filled ? fmtNum(M[s]) : '')));
+  box.append(h('table', { class: 'dt gt' }, h('thead', null, head), h('tbody', null, row)));
+  let msg;
+  if (k === 0) msg = 'M[0] = 0 : rendre 0 ne demande aucune pièce. Pièces disponibles : {' + coins.join(', ') + '}. Avancez pour remplir M[1], M[2], … jusqu’à M[' + S + '].';
+  else if (!rec) msg = deps.length ? 'M[' + cur + '] = 1 + min( ' + coins.filter(c => c <= cur).map(c => 'M[' + (cur - c) + '] = ' + fmtNum(M[cur - c]) + ' (pièce ' + c + ')').join(' ; ') + ' ) = ' + fmtNum(M[cur]) + '.' + (M[cur] === INF ? ' Aucune combinaison ne convient.' : '') : 'M[' + cur + '] = ∞ : aucune pièce n’est inférieure ou égale à ' + cur + '.';
+  else msg = tr ? 'Reconstruction : à partir de s = ' + S + ', on cherche une pièce c telle que M[s − c] + 1 = M[s], on la rend et on continue avec s − c.' : 'M[' + S + '] = ∞ : impossible de rendre ' + S + ' avec ces pièces.';
+  setMsg('#c8-msg', msg, rec ? (tr ? 'yes' : 'warn') : '');
+  const g = coinGreedy(coins, S);
+  const st = $('#c8-st'); st.innerHTML = ''; st.append(stats([['Optimum M[' + S + ']', rec || filled === S ? fmtNum(M[S]) : '?'], ['Glouton (plus grosse pièce)', g ? g.length + ' pièce' + (g.length > 1 ? 's' : '') : 'échec'], ['Cases calculées', (filled + 1) + ' / ' + (S + 1)], ['Appels sans mémoïsation', fmtBig(coinNaive(coins, S))]]));
+  const rs = $('#c8-res'); rs.innerHTML = '';
+  if (rec) {
+    rs.append(h('div', { class: 'verdict ' + (tr ? 'yes' : 'no') }, tr ? 'Minimum : ' + M[S] + ' pièce' + (M[S] > 1 ? 's' : '') + ' : ' + tr.used.join(' + ') + ' = ' + S + '.' : 'Impossible de rendre ' + S + ' avec les pièces {' + coins.join(', ') + '}.'));
+    rs.append(h('div', { class: 'verdict' + ((g && tr && g.length > M[S]) || (!g && tr) ? ' warn' : '') }, g ? 'Glouton (toujours la plus grosse pièce possible) : ' + g.join(' + ') + ', soit ' + g.length + ' pièce' + (g.length > 1 ? 's' : '') + '. ' + (g.length > M[S] ? 'Il n’est pas optimal ici : ce système de pièces n’est pas « canonique ».' : 'Même résultat ici (le système euro est canonique : le glouton y est optimal).') : 'Le glouton échoue : après ses choix, il reste une somme impossible à rendre.'));
+  }
+  updSteps('c8', k, S + 1);
+}
+WORKSHOPS.push({ id: 'coin', title: 'Rendu de monnaie', hint: 'Remplissez M[s] de gauche à droite, reconstruisez les pièces à rendre et comparez avec l’algorithme glouton.', mount: mountCoin, reset: () => { Object.assign(C8, { txt: '1 3 4', S: 6, k: 0 }); } });
+
+/* ================= Atelier : sac à dos 0/1 ================= */
+const K9 = { txt: '2:3, 3:4, 4:5, 5:8', cap: 6, k: 0, sel: null };
+function k9Items() { const out = [], re = /(\d+)\s*:\s*(\d+)/g; let m; while ((m = re.exec(K9.txt)) !== null && out.length < 6) { const w = +m[1], v = +m[2]; if (w >= 1 && w <= 30 && v >= 1 && v <= 999) out.push({ w, v }); } return out; }
+function mountSac(root) {
+  root.innerHTML = '<h2>Sac à dos 0/1</h2>' +
+    '<p>n objets de poids wᵢ et de valeur vᵢ, un sac de capacité C. On choisit des objets (chacun <b>au plus une fois</b>) de poids total ≤ C et de <b>valeur totale maximale</b>. Sous-problème à deux paramètres : <code>K[i][c]</code> = meilleure valeur avec les i premiers objets et une capacité c. Pour l’objet i : soit on ne le prend pas, soit on le prend (s’il rentre) et il reste c − wᵢ de place.</p>' +
+    '<div class="formula">K[0][c] = 0 ; K[i][c] = K[i−1][c] si wᵢ &gt; c, sinon max( K[i−1][c] , K[i−1][c − wᵢ] + vᵢ )</div>' +
+    '<div class="opts"><div class="fld"><span>Exemples</span><div id="k9-pre"></div></div></div>' +
+    '<div class="opts"><label class="fld"><span>Objets « poids:valeur » (6 au plus)</span><input type="text" id="k9-t" autocomplete="off" aria-label="Objets"></label><div id="k9-c"></div></div>' +
+    stepBar('k9') + '<div class="verdict" id="k9-msg" aria-live="polite"></div><div id="k9-grid" class="dwrap"></div><div class="leg"><span><i style="background:rgba(154,91,0,.2)"></i>ligne en cours : l’objet est pris</span><span><i style="background:#fff;border:2px solid var(--accent)"></i>case choisie (cliquez sur une case calculée)</span><span><i style="background:#fff;border:2px dashed var(--warn)"></i>cases dont elle dépend</span></div><div id="k9-det"></div><div id="k9-st"></div><div id="k9-res"></div>' +
+    '<h3>Code</h3><pre class="code">def sac_a_dos(objets, C):          # objets = [(poids, valeur), ...]\n    n = len(objets)\n    K = [[0] * (C + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        w, v = objets[i - 1]\n        for c in range(C + 1):\n            K[i][c] = K[i - 1][c]\n            if w &lt;= c:\n                K[i][c] = max(K[i][c], K[i - 1][c - w] + v)\n    # reconstruction\n    pris, c = [], C\n    for i in range(n, 0, -1):\n        if K[i][c] != K[i - 1][c]:\n            pris.append(i)\n            c -= objets[i - 1][0]\n    return K[n][C], pris[::-1]\n\n# Une seule ligne suffit pour la valeur, en parcourant c par ordre DÉCROISSANT\ndef sac_a_dos_ligne(objets, C):\n    K = [0] * (C + 1)\n    for w, v in objets:\n        for c in range(C, w - 1, -1):\n            K[c] = max(K[c], K[c - w] + v)\n    return K[C]</pre>';
+  $('#k9-t').addEventListener('input', e => { K9.txt = e.target.value; K9.k = 0; K9.sel = null; drawSac(); });
+  $('#k9-pre').append(chipsRow([['2:3, 3:4, 4:5, 5:8|6', 'Exemple de base (C = 6)'], ['1:60, 2:100, 3:120|5', 'Le glouton échoue (C = 5)'], ['3:4, 4:5, 5:8, 7:11, 9:13, 2:3|15', 'Plus grand (C = 15)']], '', v => { const [t, c] = v.split('|'); K9.txt = t; K9.cap = +c; K9.k = 0; K9.sel = null; drawSac(true); }, 'Exemples'));
+  wireSteps('k9', K9, () => k9Items().length + 1, () => { K9.sel = null; drawSac(); });
+  drawSac(true);
+}
+function drawSac(full) {
+  if (full) { $('#k9-t').value = K9.txt; const cb = $('#k9-c'); cb.innerHTML = ''; cb.append(sliderField('k9-cs', 'Capacité C', 1, 20, K9.cap, v => { K9.cap = v; K9.k = 0; K9.sel = null; drawSac(); })); }
+  const items = k9Items(), n = items.length, cap = K9.cap, box = $('#k9-grid'); box.innerHTML = ''; $('#k9-det').innerHTML = '';
+  if (!n) { setMsg('#k9-msg', 'Saisissez au moins un objet au format poids:valeur (poids de 1 à 30, valeur de 1 à 999), par exemple 2:3, 3:4.', 'warn'); $('#k9-st').innerHTML = ''; $('#k9-res').innerHTML = ''; updSteps('k9', 0, 0); return; }
+  const r = knap(items, cap), K = r.K, k = Math.min(K9.k, n + 1); K9.k = k;
+  const rows = Math.min(k, n), rec = k === n + 1, onPath = {}; if (rec) r.cells.forEach(c => { onPath[c[0] + ',' + c[1]] = true; });
+  const sel = K9.sel && K9.sel[0] <= rows ? K9.sel : null, sdeps = {};
+  if (sel && sel[0] > 0) { const [i, c] = sel, w = items[i - 1].w; sdeps[(i - 1) + ',' + c] = true; if (w <= c) sdeps[(i - 1) + ',' + (c - w)] = true; }
+  const tb = h('tbody');
+  for (let i = 0; i <= rows; i++) {
+    const tr = h('tr', null, h('th', { class: 'rl' }, i === 0 ? 'aucun objet' : 'objet ' + i + ' : w = ' + items[i - 1].w + ', v = ' + items[i - 1].v));
+    for (let c = 0; c <= cap; c++) {
+      const curRow = !rec && i === rows && i > 0, took = i > 0 && K[i][c] !== K[i - 1][c];
+      tr.append(h('td', { class: 'pc yes clk' + (curRow && took ? ' dep' : '') + (curRow && !took ? ' cur' : '') + (onPath[i + ',' + c] ? ' path' : '') + (sel && sel[0] === i && sel[1] === c ? ' sel' : '') + (sdeps[i + ',' + c] ? ' stk' : ''), title: 'K[' + i + '][' + c + ']', onclick: () => { K9.sel = [i, c]; drawSac(); } }, String(K[i][c])));
+    }
+    tb.append(tr);
+  }
+  box.append(h('table', { class: 'dt gt' }, h('thead', null, h('tr', null, h('th', null, 'i \\ c'), Array.from({ length: cap + 1 }, (_, c) => h('th', { class: 'num' }, String(c))))), tb));
+  let msg;
+  if (k === 0) msg = 'Ligne 0 : sans objet, la valeur est nulle pour toute capacité. Avancez pour traiter les objets un par un.';
+  else if (!rec) { const it = items[k - 1], took = []; for (let c = 0; c <= cap; c++) if (K[k][c] !== K[k - 1][c]) took.push(c); msg = 'Ligne ' + k + ' (objet ' + k + ', poids ' + it.w + ', valeur ' + it.v + ') : chaque case compare K[' + (k - 1) + '][c] et K[' + (k - 1) + '][c − ' + it.w + '] + ' + it.v + '. ' + (took.length ? 'L’objet est pris pour les capacités ' + took.join(', ') + ' (cases orange).' : 'L’objet n’améliore aucune case.') + ' Cliquez sur une case pour voir son calcul.'; }
+  else msg = 'Reconstruction : on part de K[' + n + '][' + cap + ']. Si K[i][c] ≠ K[i−1][c], l’objet i est pris et on remplace c par c − wᵢ ; sinon on remonte sans le prendre.';
+  setMsg('#k9-msg', msg, rec ? 'yes' : '');
+  if (sel) { const [i, c] = sel; let d; if (i === 0) d = 'K[0][' + c + '] = 0 : aucun objet disponible.'; else { const { w, v } = items[i - 1], a = K[i - 1][c]; d = w > c ? 'K[' + i + '][' + c + '] = K[' + (i - 1) + '][' + c + '] = ' + a + ' : l’objet ' + i + ' (poids ' + w + ') ne rentre pas dans une capacité ' + c + '.' : 'K[' + i + '][' + c + '] = max( sans l’objet : K[' + (i - 1) + '][' + c + '] = ' + a + ' ; avec : K[' + (i - 1) + '][' + (c - w) + '] + ' + v + ' = ' + K[i - 1][c - w] + ' + ' + v + ' = ' + (K[i - 1][c - w] + v) + ' ) = ' + K[i][c] + '.'; } $('#k9-det').append(h('div', { class: 'verdict' }, d)); }
+  const g = knapGreedy(items, cap);
+  const st = $('#k9-st'); st.innerHTML = ''; st.append(stats([['Valeur maximale', rec || rows === n ? String(r.total) : '?'], ['Glouton (meilleur rapport v/w)', String(g.total)], ['Cases calculées', (rows + 1) * (cap + 1) + ' / ' + (n + 1) * (cap + 1)], ['Appels sans mémoïsation', fmtBig(knapNaive(items, cap))]]));
+  const rs = $('#k9-res'); rs.innerHTML = '';
+  if (rec) { const pw = r.chosen.reduce((s, i) => s + items[i].w, 0); rs.append(h('div', { class: 'verdict' }, 'Valeur maximale : ' + r.total + ', avec les objets ' + (r.chosen.map(i => 'n° ' + (i + 1) + ' (' + items[i].w + ':' + items[i].v + ')').join(', ') || 'aucun') + ' ; poids total ' + pw + ' ≤ ' + cap + '.'),
+    h('div', { class: 'verdict' + (g.total < r.total ? ' warn' : '') }, 'Glouton par rapport valeur/poids décroissant : objets ' + (g.chosen.map(i => 'n° ' + (i + 1)).join(', ') || 'aucun') + ', valeur ' + g.total + '. ' + (g.total < r.total ? 'Il n’est pas optimal : un objet très « rentable » peut gaspiller de la place.' : 'Il atteint l’optimum ici, ce qui n’est pas garanti en général.'))); }
+  updSteps('k9', k, n + 1);
+}
+WORKSHOPS.push({ id: 'sac', title: 'Sac à dos 0/1', hint: 'Remplissez le tableau K[i][c] objet par objet, cliquez sur une case pour voir son calcul, puis reconstruisez le contenu du sac.', mount: mountSac, reset: () => { Object.assign(K9, { txt: '2:3, 3:4, 4:5, 5:8', cap: 6, k: 0, sel: null }); } });
+
+/* ordre des ateliers */
+(function () { const ord = ['s1', 's2', 'mwis', 'coin', 'sac', 's3', 's4', 's5', 's6']; WORKSHOPS.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); })();
 
 /* ---------- activités ---------- */
 const ACT = {
@@ -797,6 +1041,75 @@ const ACT = {
   }
 };
 
+ACT.mwis = {
+  title: 'Ensemble indépendant', level: 'Niveau 1 · Découvrir', time: '30 min', course: 'mwis',
+  goal: 'Écrire et appliquer une récurrence à un indice, reconstruire la solution et constater qu’une stratégie gloutonne peut échouer.',
+  steps: [
+    'Avec 2 9 6 5 12 3, avancez case par case : pour chaque A[i], de quelles cases dépend-on ? Lesquelles sont orange ?',
+    'Lancez la reconstruction : quels sommets sont retenus ? Vérifiez qu’ils ne sont jamais voisins.',
+    'Chargez « 3 5 3 » : que choisit le glouton « plus gros poids d’abord » ? Pourquoi échoue-t-il ?',
+    'Comparez le nombre de cases calculées et le nombre d’appels sans mémoïsation pour 10 sommets.',
+    'Saisissez un chemin où le glouton échoue avec au moins 6 sommets.'
+  ],
+  defi: { q: 'Pour le chemin de poids 4, 9, 8, 1, 6, 7, 2, calculez la ligne A[0..7], le poids maximal, les sommets retenus et le résultat du glouton « plus gros poids d’abord ».',
+    a: 'A = 0, 4, 9, 12, 12, 18, 19, <b>20</b>. Sommets retenus : <b>v1, v3, v5, v7</b> (4 + 8 + 6 + 2 = 20). Le glouton prend 9 (v2), qui interdit v1 et v3, puis 7 (v6) et 1 (v4) : <b>17</b> seulement.' },
+  qcm: [
+    { q: 'Que vaut A[i] ?', o: ['A[i − 1] + wᵢ', 'max(A[i − 1], A[i − 2] + wᵢ)', 'max(A[i − 1], A[i − 1] + wᵢ)', 'A[i − 2] + wᵢ'], a: 1, w: 'Soit le sommet i n’est pas pris (A[i − 1]), soit il est pris et son voisin i − 1 est interdit (A[i − 2] + wᵢ).' },
+    { q: 'Pourquoi utilise-t-on A[i − 2] quand on prend le sommet i ?', o: ['Pour aller plus vite', 'Parce que le sommet i − 1 est adjacent à i et ne peut pas être pris', 'Parce que A[i − 1] n’est pas encore calculé', 'Par convention'], a: 1, w: 'Il reste alors le sous-chemin v₁ … vᵢ₋₂, dont la meilleure valeur est A[i − 2].' },
+    { q: 'Sur le chemin 3 — 5 — 3, que donne le glouton « plus gros poids d’abord » ?', o: ['6', '5', '11', '8'], a: 1, w: 'Il prend 5, ce qui interdit les deux sommets de poids 3 ; l’optimum est 3 + 3 = 6.' },
+    { q: 'Quelle est la complexité en temps du calcul de A[n] ?', o: ['O(n)', 'O(n²)', 'O(2ⁿ)', 'O(log n)'], a: 0, w: 'n + 1 cases, chacune en temps constant. Sans mémoïsation, la récursion naïve serait exponentielle (comme Fibonacci).' },
+    { q: 'Comment adapter l’algorithme à un cycle (vₙ voisin de v₁) ?', o: ['C’est impossible', 'On résout deux chemins : sans v₁, puis sans vₙ, et on prend le maximum', 'On double le chemin', 'On retire le sommet le plus lourd'], a: 1, w: 'Une solution sur le cycle exclut v₁ ou vₙ ; chacun des deux cas est un chemin.' }
+  ]
+};
+ACT.coin = {
+  title: 'Rendu de monnaie', level: 'Niveau 1 · Découvrir', time: '30 min', course: 'monnaie',
+  goal: 'Remplir un tableau à un indice dont chaque case dépend de plusieurs cases précédentes, reconstruire la solution et comparer avec l’algorithme glouton.',
+  steps: [
+    'Avec les pièces {1, 3, 4} et S = 6, avancez case par case : combien de cases dépendances (orange) pour M[5] ?',
+    'Lisez M[6] puis lancez la reconstruction : quelles pièces rend-on ? Que fait le glouton ?',
+    'Chargez le système euro : le glouton est-il optimal ici ?',
+    'Chargez {5, 10} avec S = 7 : que signifient les cases ∞ ?',
+    'Comparez le nombre de cases et le nombre d’appels sans mémoïsation quand S augmente.'
+  ],
+  defi: { q: 'Avec les pièces {1, 5, 12} et S = 15, quel est le nombre minimal de pièces ? Que rend l’algorithme glouton ?',
+    a: 'L’optimum est <b>3</b> pièces : 5 + 5 + 5. Le glouton prend d’abord 12, puis trois pièces de 1 : <b>4</b> pièces. Ce système n’est pas canonique.' },
+  qcm: [
+    { q: 'Que représente M[s] ?', o: ['La plus grosse pièce inférieure à s', 'Le nombre minimal de pièces pour rendre s', 'Le nombre de façons de rendre s', 'La somme des pièces'], a: 1, w: 'C’est la valeur optimale du sous-problème « rendre s ».' },
+    { q: 'Que vaut M[s] ?', o: ['M[s − 1] + 1', '1 + min M[s − c] sur les pièces c ≤ s', 'min M[s − c]', 'max M[s − c] + 1'], a: 1, w: 'On essaie chaque pièce c comme dernière pièce rendue, puis on rend s − c de façon optimale.' },
+    { q: 'Avec {1, 3, 4} et S = 6, que rend le glouton ?', o: ['3 + 3', '4 + 1 + 1', '4 + 2', '1 × 6'], a: 1, w: 'Il prend la plus grosse pièce possible (4), puis 1 et 1 : 3 pièces, contre 2 pour l’optimum 3 + 3.' },
+    { q: 'Pourquoi un seul indice suffit-il, contrairement au sac à dos 0/1 ?', o: ['Les pièces sont en quantité illimitée : utiliser une pièce ne change pas les choix suivants', 'Les pièces sont triées', 'La somme est petite', 'Il n’y a qu’une pièce'], a: 0, w: 'Dans le sac à dos 0/1, chaque objet ne sert qu’une fois : il faut savoir jusqu’à quel objet on a décidé.' },
+    { q: 'Quelle est la complexité pour k valeurs de pièces et une somme S ?', o: ['O(S·k), pseudo-polynomiale', 'O(k)', 'O(2^S)', 'O(log S)'], a: 0, w: 'S + 1 cases, k essais par case. C’est polynomial en la valeur S, pas en sa taille d’écriture.' }
+  ]
+};
+ACT.sac = {
+  title: 'Sac à dos 0/1', level: 'Niveau 2 · Approfondir', time: '40 min', course: 'sac',
+  goal: 'Utiliser un sous-problème à deux paramètres, lire le calcul d’une case, reconstruire le contenu du sac et comprendre la complexité pseudo-polynomiale.',
+  steps: [
+    'Avec l’exemple de base, avancez objet par objet : pour quelles capacités l’objet de la ligne est-il pris (cases orange) ?',
+    'Cliquez sur la case K[3][6] : quelles sont les deux cases utilisées ? Quel est le calcul ?',
+    'Lancez la reconstruction : quels objets sont dans le sac ? Vérifiez le poids total.',
+    'Chargez « Le glouton échoue » : quels objets prend le glouton par rapport valeur/poids ? Pourquoi est-ce moins bien ?',
+    'Faites varier la capacité : comment évoluent la largeur du tableau et le nombre d’appels sans mémoïsation ?'
+  ],
+  defi: { q: 'Capacité 5, objets 1:60, 2:100, 3:120 (poids:valeur). Quelle est la valeur maximale et quels objets la réalisent ? Que donne le glouton par rapport valeur/poids ?',
+    a: 'Valeur maximale <b>220</b> avec les objets 2 et 3 (poids 2 + 3 = 5). Le glouton prend l’objet 1 (rapport 60) puis l’objet 2 (rapport 50) ; l’objet 3 ne rentre plus : <b>160</b>.' },
+  qcm: [
+    { q: 'Que représente K[i][c] ?', o: ['La valeur de l’objet i', 'La meilleure valeur avec les i premiers objets et une capacité c', 'Le poids des i premiers objets', 'Le nombre d’objets de poids c'], a: 1, w: 'Deux paramètres : quels objets sont encore disponibles (i) et la place restante (c).' },
+    { q: 'Si wᵢ ≤ c, que vaut K[i][c] ?', o: ['K[i−1][c] + vᵢ', 'max(K[i−1][c], K[i−1][c − wᵢ] + vᵢ)', 'max(K[i][c − 1], vᵢ)', 'K[i−1][c − wᵢ]'], a: 1, w: 'On compare « sans l’objet i » et « avec l’objet i » (il reste alors c − wᵢ de place pour les i − 1 premiers).' },
+    { q: 'Comment sait-on, en remontant, que l’objet i a été pris ?', o: ['K[i][c] ≠ K[i−1][c]', 'K[i][c] = 0', 'wᵢ ≤ c', 'vᵢ est maximal'], a: 0, w: 'Si la valeur a changé par rapport à la ligne du dessus, c’est que l’objet i a été utilisé ; on retire alors wᵢ de c.' },
+    { q: 'Pourquoi, avec une seule ligne, parcourt-on c par ordre décroissant ?', o: ['Pour aller plus vite', 'Pour que K[c − w] soit encore la valeur de la ligne précédente : l’objet n’est pris qu’une fois', 'Pour trier les objets', 'C’est indifférent'], a: 1, w: 'En ordre croissant, on réutiliserait la ligne i : l’objet pourrait être pris plusieurs fois (sac à dos non borné).' },
+    { q: 'Pourquoi dit-on que l’algorithme en O(n·C) est pseudo-polynomial ?', o: ['C est une valeur : sa taille d’écriture est log C', 'Il est exponentiel en n', 'Il utilise un dictionnaire', 'Il n’est pas exact'], a: 0, w: 'n·C peut être exponentiel en la taille de l’entrée si C est très grand ; le problème est NP-difficile.' }
+  ]
+};
+ACT.s3.title = 'Partition et somme cible';
+ACT.s3.steps.push('Passez au problème « Somme cible » : avec [3, 34, 4, 12, 5, 2] et T = 9, quelle somme est formée ? Avec [3, 5, 7] et T = 4 ?');
+ACT.s3.qcm.push({ q: 'Avec les éléments [3, 5, 7], la somme cible T = 4 est-elle atteignable ?', o: ['Oui, avec 3 et 1', 'Non : aucune combinaison de 3, 5, 7 ne fait 4', 'Oui, avec 5 − 1', 'Cela dépend de l’ordre'], a: 1, w: 'Les sommes atteignables ≤ 4 sont 0 et 3 : la case possible(3, 4) est fausse.' });
+ACT.s2.steps.push('Dans « Mémoïsation pas à pas », suivez fib(6) : quand la pile est-elle la plus haute ? Combien de résultats sont réutilisés ?');
+ACT.s2.qcm.push({ q: 'Dans fib(n) mémoïsé, pourquoi l’appel fib(n − 2) fait par fib(n) ne coûte presque rien ?', o: ['Parce que fib(n − 1) l’a déjà calculé et rangé dans le dictionnaire', 'Parce qu’il est toujours égal à 1', 'Parce que Python l’optimise', 'Parce qu’il n’est jamais appelé'], a: 0, w: 'Le premier sous-appel fib(n − 1) dépend de fib(n − 2) : quand vient le second sous-appel, le résultat est déjà en mémoire.' });
+ACT.s4.steps.push('Instance D : laquelle des deux stratégies gloutonnes échoue ? Pourquoi ?');
+ACT.s6.steps.push('Choisissez « Arcs de poids négatif » puis « Cycle absorbant » : que se passe-t-il sur la diagonale de la matrice ?');
+ACT.s6.qcm.push({ q: 'Comment Floyd-Warshall révèle-t-il un cycle de poids négatif ?', o: ['Une case D[i][i] devient négative', 'Une case devient ∞', 'L’algorithme ne termine pas', 'La matrice devient symétrique'], a: 0, w: 'Si un cycle de poids négatif passe par i, le chemin de i à i par ce cycle a un poids négatif : D[i][i] < 0. Les plus courtes distances ne sont alors plus définies.' });
+
 /* ---------- cours ---------- */
 const COURSE = [];
 COURSE.push({ id: 'cadre', t: 'Cadre du cours', h: `
@@ -808,10 +1121,12 @@ COURSE.push({ id: 'cadre', t: 'Cadre du cours', h: `
 <tr><td>Programmation dynamique</td><td>Propriété de sous-structure optimale, chevauchement de sous-problèmes, calcul de bas en haut ou par mémoïsation, reconstruction d’une solution optimale à partir de l’information calculée.</td></tr>
 <tr><td>Mémoïsation</td><td>Implémentable avec un dictionnaire ; on souligne les enjeux de complexité en mémoire.</td></tr>
 <tr><td>Exemples</td><td>Partition équilibrée d’un tableau d’entiers positifs, ordonnancement de tâches pondérées, plus longue sous-suite commune, distance d’édition (Levenshtein), distances dans un graphe (Floyd-Warshall).</td></tr></tbody></table>
+<h3>Compléments proposés dans cet atelier</h3>
+<p>La liste du programme n’étant pas limitative, l’atelier ajoute des exemples classiques et plus simples, utiles pour s’entraîner avant les cas du programme : la suite de Fibonacci (mémoïsation pas à pas), l’ensemble indépendant de poids maximal sur un chemin, le rendu de monnaie, le sac à dos 0/1 et la somme cible (variante de la partition équilibrée).</p>
 <h3>Remarques du programme</h3>
 <ul><li>Cette liste d’exemples n’est ni limitative ni impérative ; les cas les plus complexes sont guidés.</li><li>On met en rapport le statut de la propriété de sous-structure optimale en programmation dynamique avec sa situation en stratégie gloutonne, vue en première année.</li></ul>
 <p class="small">Ce récapitulatif est établi à partir d’extraits cités du programme officiel ; le texte complet fait foi.</p>
-<div class="retain"><b>À retenir.</b> Dictionnaires et hachage d’abord, puis la méthode de programmation dynamique appliquée à cinq exemples.</div>` });
+<div class="retain"><b>À retenir.</b> Dictionnaires et hachage d’abord, puis la méthode de programmation dynamique appliquée aux cinq exemples du programme, précédés d’exemples d’entraînement à un et deux indices.</div>` });
 
 COURSE.push({ id: 'dico', t: 'Dictionnaires en Python', h: `
 <p>Un <b>dictionnaire</b> associe à des <b>clés</b> des <b>valeurs</b>. Les clés sont toutes distinctes ; la valeur associée à une clé se retrouve très vite.</p>
@@ -877,13 +1192,17 @@ COURSE.push({ id: 'principe', t: 'Principe de la programmation dynamique', h: `
 <h3>Chevauchement de sous-problèmes</h3>
 <p>Le même sous-problème est rencontré plusieurs fois par la récursion naïve : en le résolvant une seule fois, on passe d’un temps exponentiel à un temps polynomial.</p>
 <h3>Méthode</h3>
-<ol><li>Définir les sous-problèmes (quels paramètres ?).</li><li>Écrire la relation de récurrence et les cas de base.</li><li>Choisir l’ordre de calcul : de bas en haut, ou récursif avec mémoïsation.</li><li>Reconstruire une solution (et pas seulement sa valeur) à partir de l’information calculée.</li><li>Évaluer le temps (nombre de sous-problèmes × coût par sous-problème) et la mémoire.</li></ol>
+<ol><li>Définir les sous-problèmes (quels paramètres ? que signifie exactement une case ?).</li><li>Écrire la relation de récurrence : comment une case se déduit de cases « plus petites ».</li><li>Donner les cas de base : les cases qui ne dépendent de rien.</li><li>Choisir l’ordre de calcul : un ordre compatible avec les dépendances (de bas en haut), ou récursif avec mémoïsation.</li><li>Lire la réponse (souvent la dernière case) et reconstruire une solution, et pas seulement sa valeur, à partir de l’information calculée.</li><li>Évaluer le temps (nombre de sous-problèmes × coût par sous-problème) et la mémoire.</li></ol>
 <h3>Comparaison avec d’autres paradigmes</h3>
 <table class="ctable"><thead><tr><th></th><th>Diviser pour régner</th><th>Glouton</th><th>Programmation dynamique</th></tr></thead><tbody>
 <tr><td>Sous-problèmes</td><td>Indépendants</td><td>Un seul, après un choix</td><td>Qui se chevauchent</td></tr>
 <tr><td>Choix</td><td>Aucun</td><td>Local et irrévocable</td><td>Comparaison de plusieurs choix</td></tr>
 <tr><td>Garantie d’optimalité</td><td>—</td><td>À justifier</td><td>Par la sous-structure optimale</td></tr></tbody></table>
 <p>La sous-structure optimale est donc commune à la programmation dynamique et aux algorithmes gloutons vus en première année ; mais le glouton doit prouver qu’un choix local est sûr, ce qui est faux pour l’ordonnancement pondéré.</p>
+<p>Plusieurs ateliers comparent la programmation dynamique à un glouton naturel qui échoue : « plus gros poids d’abord » pour l’ensemble indépendant, « plus grosse pièce d’abord » pour un système de pièces non canonique, « meilleur rapport valeur/poids » pour le sac à dos, « plus gros poids » ou « fin la plus tôt » pour les tâches pondérées.</p>
+<h3>Pour réfléchir</h3>
+<details class="cq"><summary>Pourquoi la sous-structure optimale ne suffit-elle pas à justifier un algorithme glouton ?</summary><p>Le glouton fait un seul choix, sans revenir en arrière : il faut en plus prouver que ce choix local fait partie d’une solution optimale. La programmation dynamique, elle, compare toutes les options à chaque étape.</p></details>
+<details class="cq"><summary>Un problème sans chevauchement de sous-problèmes relève-t-il de la programmation dynamique ?</summary><p>Mémoriser ne sert alors à rien : chaque sous-problème n’est rencontré qu’une fois. C’est la situation de « diviser pour régner » (tri fusion, par exemple).</p></details>
 <div class="retain"><b>À retenir.</b> Sous-structure optimale + chevauchement de sous-problèmes = programmation dynamique. On mémorise pour ne résoudre chaque sous-problème qu’une fois.</div>` });
 
 COURSE.push({ id: 'memo', t: 'Mémoïsation ou bas en haut', h: `
@@ -912,9 +1231,26 @@ COURSE.push({ id: 'memo', t: 'Mémoïsation ou bas en haut', h: `
 <tr><td>Mémoire</td><td>Une entrée par sous-problème calculé</td><td>Parfois réductible (quelques lignes)</td></tr></tbody></table>
 <h3>Enjeux de complexité en mémoire</h3>
 <p>On échange du temps contre de l’espace : le tableau de la grille a (n + 1)(m + 1) cases, mais pour le seul calcul de la valeur, deux lignes suffisent. En revanche, pour <b>reconstruire</b> une solution, on a souvent besoin de conserver tout le tableau.</p>
+<h3>Coût de la récursion naïve</h3>
+<p>Pour fib, le nombre d’appels C(n) vérifie C(0) = C(1) = 1 et C(n) = 1 + C(n − 1) + C(n − 2) : il croît comme φⁿ (φ ≈ 1,618). Pour n = 10, 177 appels au lieu de 11 sous-problèmes ; pour n = 40, plus de 300 millions.</p>
+<h3>Mémoïsation automatique</h3>
+<pre class="code">from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)</pre>
+<p>Le décorateur fait le même travail qu’un dictionnaire memo écrit à la main : il range chaque résultat, indexé par les arguments (qui doivent donc être hachables).</p>
+<h3>Avantages et inconvénients</h3>
+<table class="ctable"><thead><tr><th></th><th>Mémoïsation</th><th>De bas en haut</th></tr></thead><tbody>
+<tr><td>Avantages</td><td>Traduction directe de la récurrence, pas besoin de chercher un ordre de calcul.</td><td>Pas de récursion, boucles simples, optimisations de la mémoire faciles.</td></tr>
+<tr><td>Inconvénients</td><td>Profondeur de récursion limitée en Python (<code>sys.setrecursionlimit</code>), surcoût des appels.</td><td>Il faut trouver un ordre compatible avec les dépendances ; calcule parfois des cases inutiles.</td></tr></tbody></table>
+<h3>Pour réfléchir</h3>
+<details class="cq"><summary>Combien d’appels la version naïve de fib effectue-t-elle pour n = 10 ?</summary><p>177 appels (C(n) = 1 + C(n − 1) + C(n − 2), C(0) = C(1) = 1). Avec mémoïsation, 11 sous-problèmes seulement.</p></details>
+<details class="cq"><summary>Pourquoi, en mémoïsation, fib(n − 2) est-il « gratuit » après le premier sous-appel ?</summary><p>Le calcul de fib(n − 1) a déjà rempli fib(n − 2), dont il dépend : le second sous-appel lit le dictionnaire.</p></details>
+<details class="cq"><summary>Comment calculer fib(n) avec une mémoire constante ?</summary><p>En version de bas en haut, fib(i) n’a besoin que de fib(i − 1) et fib(i − 2) : deux variables suffisent.</p></details>
 <div class="retain"><b>À retenir.</b> Mémoïsation : récursif + dictionnaire. Bas en haut : tableau rempli dans l’ordre des dépendances. Complexité = nombre de sous-problèmes × coût de chacun ; attention à la mémoire.</div>` });
 
-COURSE.push({ id: 'partition', t: 'Partition équilibrée', h: `
+COURSE.push({ id: 'partition', t: 'Partition équilibrée et somme cible', h: `
 <p><b>Problème.</b> Étant donné un tableau t d’entiers positifs de somme S, le partager en deux groupes dont les sommes diffèrent le moins possible.</p>
 <p><b>Sous-problème.</b> possible(i, s) : « avec les i premiers éléments, on peut former la somme s ».</p>
 <div class="formula">possible(0, 0) = vrai ; possible(0, s) = faux si s &gt; 0<br>possible(i, s) = possible(i − 1, s) ou (s ≥ t[i−1] et possible(i − 1, s − t[i−1]))</div>
@@ -935,6 +1271,25 @@ COURSE.push({ id: 'partition', t: 'Partition équilibrée', h: `
 <h3>Reconstruction</h3>
 <p>En partant de s = best et de i = n : si possible[i−1][s] est vrai, l’élément n’est pas pris ; sinon il est pris et on retranche sa valeur de s.</p>
 <p><b>Complexité.</b> O(n·S) en temps et en mémoire : polynomiale en n et en S, mais pas en la taille de l’écriture de S (<i>pseudo-polynomiale</i>), contre 2ⁿ sous-ensembles pour l’énumération.</p>
+<h3>Variante : somme cible</h3>
+<p>Le même tableau répond à la question de décision « existe-t-il un sous-ensemble de somme exactement T ? » : on remplit les colonnes de 0 à T et on lit possible(n, T). La partition équilibrée est le cas où l’on cherche la plus grande somme atteignable ≤ ⌊S/2⌋.</p>
+<pre class="code">def somme_possible(t, cible):
+    b = 1                      # le bit s vaut 1 si la somme s est atteignable
+    for x in t:
+        b |= b &lt;&lt; x
+    return (b &gt;&gt; cible) &amp; 1 == 1</pre>
+<h3>Une seule ligne en mémoire</h3>
+<p>Pour la seule valeur, une ligne de booléens suffit, à condition de parcourir s <b>par ordre décroissant</b> : la case s − x lue est encore celle de la ligne précédente, et chaque élément n’est utilisé qu’une fois.</p>
+<pre class="code">atteignable = [True] + [False] * (S // 2)
+for x in t:
+    for s in range(S // 2, x - 1, -1):
+        if atteignable[s - x]:
+            atteignable[s] = True</pre>
+<h3>Pour réfléchir</h3>
+<details class="cq"><summary>Pourquoi limite-t-on le tableau à ⌊S/2⌋ colonnes ?</summary><p>Le groupe le plus léger a une somme ≤ S/2. Chercher au-delà redonnerait les mêmes partitions (les deux groupes sont symétriques) et doublerait le travail.</p></details>
+<details class="cq"><summary>Pourquoi la colonne s = 0 est-elle entièrement vraie ?</summary><p>La somme 0 est toujours réalisée par l’ensemble vide.</p></details>
+<details class="cq"><summary>Quand l’écart minimal est-il forcément non nul ?</summary><p>Quand S est impair (l’écart a la parité de S), mais aussi dans d’autres cas, comme [7, 7, 7] (écart 7).</p></details>
+<details class="cq"><summary>Quel lien avec le sac à dos 0/1 ?</summary><p>La somme cible est un sac à dos où valeur = poids, avec la question « peut-on remplir exactement ? » à la place de « maximiser ».</p></details>
 <div class="retain"><b>À retenir.</b> Tableau booléen possible[i][s]. On garde la dernière ligne pour la valeur, tout le tableau pour la reconstruction. Coût O(n·S).</div>` });
 
 COURSE.push({ id: 'taches', t: 'Tâches pondérées', h: `
@@ -954,6 +1309,23 @@ COURSE.push({ id: 'taches', t: 'Tâches pondérées', h: `
 <p>En partant de i = n : si poids(i) + opt(p(i)) &gt; opt(i − 1), la tâche i est choisie et on continue en p(i) ; sinon on continue en i − 1.</p>
 <h3>Lien avec les stratégies gloutonnes</h3>
 <p>Quand les poids sont tous égaux, le problème se résout par un glouton (choisir la tâche qui finit le plus tôt). Avec des poids, ce glouton et le glouton « plus gros poids d’abord » peuvent échouer : un choix local irrévocable n’est plus sûr, la sous-structure optimale seule ne suffit pas. La programmation dynamique, qui compare « prendre » et « ne pas prendre » à chaque étape, reste correcte.</p>
+<h3>Calcul de p(i) par dichotomie</h3>
+<p>Les fins étant triées, p(i) est le nombre de tâches qui finissent au plus tard au début de la tâche i : une recherche dichotomique (module <code>bisect</code>) le donne en O(log n). Le coût total devient O(n log n), tri compris.</p>
+<pre class="code">from bisect import bisect_right
+
+def ordonnancement(taches):            # taches : liste de (debut, fin, poids)
+    T = sorted(taches, key=lambda t: t[1])
+    fins = [t[1] for t in T]
+    n = len(T)
+    opt = [0] * (n + 1)
+    for i in range(1, n + 1):
+        d, f, w = T[i - 1]
+        p = bisect_right(fins, d, 0, i - 1)     # tâches finissant avant d
+        opt[i] = max(opt[i - 1], w + opt[p])
+    return opt[n]</pre>
+<h3>Pour réfléchir</h3>
+<details class="cq"><summary>Pourquoi trier les tâches par heure de fin ?</summary><p>Pour que les tâches compatibles avec la tâche i parmi les précédentes forment un préfixe 1 … p(i) : un seul indice suffit alors dans la récurrence.</p></details>
+<details class="cq"><summary>Que signifie p(i) = i − 1 ?</summary><p>La tâche i est compatible avec toutes les précédentes : prendre la tâche i donne poids(i) + opt(i − 1), toujours au moins aussi bien que opt(i − 1).</p></details>
 <div class="retain"><b>À retenir.</b> Tri par fin, p(i), opt(i) = max(opt(i−1), poids(i) + opt(p(i))). Le glouton n’est pas toujours optimal quand il y a des poids.</div>` });
 
 COURSE.push({ id: 'mots', t: 'PLSC et distance d’édition', h: `
@@ -986,6 +1358,11 @@ COURSE.push({ id: 'mots', t: 'PLSC et distance d’édition', h: `
     return T[len(a)][len(b)]</pre>
 <p><b>Reconstruction.</b> En remontant, un déplacement en diagonale correspond à garder ou remplacer une lettre, vers le haut à supprimer, vers la gauche à insérer.</p>
 <p><b>Complexité.</b> O(m·n) en temps ; en mémoire O(m·n) pour reconstruire, O(min(m, n)) si on ne veut que la valeur.</p>
+<h3>Pour réfléchir</h3>
+<details class="cq"><summary>Quel lien entre PLSC et distance d’édition ?</summary><p>Si l’on n’autorise que les insertions et les suppressions (pas de remplacement), la distance entre a et b vaut m + n − 2 × PLSC(a, b).</p></details>
+<details class="cq"><summary>Pourquoi la PLSC n’est-elle pas unique ?</summary><p>Pour « AB » et « BA », « A » et « B » sont deux PLSC de longueur 1 : le choix fait en cas d’égalité pendant la remontée décide laquelle on obtient.</p></details>
+<details class="cq"><summary>Montrer que |m − n| ≤ d(a, b) ≤ max(m, n).</summary><p>Il faut au moins |m − n| insertions ou suppressions pour égaliser les longueurs ; et on peut toujours remplacer min(m, n) lettres puis insérer ou supprimer les autres.</p></details>
+<details class="cq"><summary>La distance d’édition est-elle symétrique ?</summary><p>Oui : une insertion dans un sens est une suppression dans l’autre, et un remplacement reste un remplacement.</p></details>
 <div class="retain"><b>À retenir.</b> Tableau à deux indices (préfixes de a et de b), trois cases voisines (haut, gauche, diagonale), reconstruction en remontant.</div>` });
 
 COURSE.push({ id: 'floyd', t: 'Floyd-Warshall', h: `
@@ -1004,7 +1381,91 @@ COURSE.push({ id: 'floyd', t: 'Floyd-Warshall', h: `
 <h3>Reconstruction des chemins</h3>
 <p>On tient une matrice suivant[i][j] : le premier sommet à emprunter pour aller de i à j. Quand D[i][j] est améliorée via k, on pose suivant[i][j] = suivant[i][k]. Le chemin se lit en suivant les successeurs de i jusqu’à j.</p>
 <p><b>Complexité.</b> O(n³) en temps ; O(n²) en mémoire.</p>
+<h3>Poids négatifs et cycles absorbants</h3>
+<p>Contrairement à l’algorithme de Dijkstra, Floyd-Warshall accepte des arcs de poids négatif, tant qu’il n’existe pas de <b>cycle de poids négatif</b> (cycle absorbant). S’il en existe un, on peut rendre un chemin aussi court que l’on veut en tournant dans le cycle : les distances ne sont plus définies. On le détecte à la fin : une case D[i][i] est négative.</p>
+<h3>Pourquoi k est la boucle extérieure</h3>
+<p>L’invariant « D contient D_k » n’est vrai qu’après avoir traité tous les couples (i, j) pour le sommet k. Pendant le pas k, la ligne k et la colonne k ne changent pas (car D[k][k] = 0), ce qui justifie le calcul en place.</p>
+<h3>Version récursive mémoïsée</h3>
+<p>On peut écrire directement la récurrence en récursif avec mémoïsation, mais k devient un paramètre : le sous-problème D(k, i, j) a trois indices. Le temps reste en Θ(n³), mais la mémoire passe à Θ(n³) au lieu de Θ(n²) pour la version en place.</p>
+<h3>Pour réfléchir</h3>
+<details class="cq"><summary>Quels coefficients ne changent pas pendant le pas k ?</summary><p>Ceux de la ligne k et de la colonne k : D[k][j] ≤ D[k][k] + D[k][j] car D[k][k] = 0 (sans cycle négatif).</p></details>
+<details class="cq"><summary>Que se passe-t-il si l’on met la boucle sur k à l’intérieur ?</summary><p>On mélange les étapes : une distance peut être calculée avant que ses morceaux soient optimaux, et le résultat peut être faux.</p></details>
+<details class="cq"><summary>Comment détecter un cycle absorbant ?</summary><p>À la fin du calcul, il existe un sommet i tel que D[i][i] &lt; 0. Essayez le graphe « Cycle absorbant » de l’atelier.</p></details>
 <div class="retain"><b>À retenir.</b> Trois boucles : k (intermédiaire) à l’extérieur, puis i et j. Une matrice des distances, une matrice des successeurs pour reconstruire.</div>` });
+
+COURSE.push({ id: 'mwis', t: 'Ensemble indépendant de poids maximal', h: `
+<p><b>Problème.</b> Un chemin v₁ — v₂ — … — vₙ, chaque sommet ayant un poids wᵢ ≥ 0. On cherche un ensemble de sommets <b>deux à deux non adjacents</b> de poids total maximal.</p>
+<p><b>Sous-problème.</b> A[i] : poids maximal d’un ensemble indépendant du sous-chemin formé des i premiers sommets. La réponse est A[n].</p>
+<div class="formula">A[0] = 0 ; A[1] = w₁<br>A[i] = max( A[i − 1] , A[i − 2] + wᵢ )</div>
+<p>On raisonne sur le dernier sommet : s’il n’est pas pris, il reste le sous-chemin v₁ … vᵢ₋₁ ; s’il est pris, vᵢ₋₁ est interdit et il reste v₁ … vᵢ₋₂.</p>
+<pre class="code">def mwis(w):
+    n = len(w)
+    A = [0] * (n + 1)
+    if n:
+        A[1] = w[0]
+    for i in range(2, n + 1):
+        A[i] = max(A[i - 1], A[i - 2] + w[i - 1])
+    S, i = [], n                       # reconstruction
+    while i &gt;= 1:
+        if i == 1 or A[i - 2] + w[i - 1] &gt; A[i - 1]:
+            S.append(i)
+            i -= 2
+        else:
+            i -= 1
+    return A[n], S[::-1]</pre>
+<h3>Reconstruction</h3>
+<p>On remonte depuis A[n] : si A[i − 1] ≥ A[i − 2] + wᵢ, le sommet i n’est pas pris et on passe à i − 1 ; sinon il est pris et on saute à i − 2.</p>
+<h3>Un glouton qui échoue</h3>
+<p>« Prendre le plus gros poids, exclure ses voisins, recommencer » est faux : sur le chemin 3 — 5 — 3, il prend 5 alors que 3 + 3 = 6.</p>
+<p><b>Complexité.</b> O(n) en temps ; le tableau n’est utile que pour la reconstruction, sinon deux variables suffisent. La récursion naïve, elle, fait autant d’appels que fib : exponentiel.</p>
+<details class="cq"><summary>Comment adapter l’algorithme à un cycle ?</summary><p>Une solution exclut v₁ ou vₙ : on résout les deux chemins v₂ … vₙ et v₁ … vₙ₋₁ et on garde le maximum.</p></details>
+<details class="cq"><summary>Que se passe-t-il avec des poids négatifs ?</summary><p>Le max les écarte ; il suffit de poser A[1] = max(0, w₁) pour autoriser l’ensemble vide.</p></details>
+<div class="retain"><b>À retenir.</b> A[i] = max(A[i − 1], A[i − 2] + wᵢ) : ne pas prendre, ou prendre et sauter le voisin. Tableau à un indice, rempli de gauche à droite.</div>` });
+
+COURSE.push({ id: 'monnaie', t: 'Rendu de monnaie', h: `
+<p><b>Problème.</b> Avec des pièces de valeurs données, disponibles en quantité illimitée, rendre exactement la somme S avec un <b>nombre minimal de pièces</b>.</p>
+<p><b>Sous-problème.</b> M[s] : nombre minimal de pièces pour rendre s. Un seul indice suffit car les pièces sont illimitées : le choix d’une pièce ne change pas les choix possibles ensuite.</p>
+<div class="formula">M[0] = 0<br>M[s] = 1 + min { M[s − c] : pièce c ≤ s } ; M[s] = ∞ si aucune pièce ne convient</div>
+<pre class="code">def rendu(pieces, S):
+    INF = float('inf')
+    M = [0] + [INF] * S
+    for s in range(1, S + 1):
+        for c in pieces:
+            if c &lt;= s and M[s - c] + 1 &lt; M[s]:
+                M[s] = M[s - c] + 1
+    return M[S]          # INF si impossible</pre>
+<h3>Reconstruction</h3>
+<p>À partir de s = S, on cherche une pièce c telle que M[s − c] + 1 = M[s], on la rend et on continue avec s − c.</p>
+<h3>Glouton</h3>
+<p>Rendre toujours la plus grosse pièce possible est optimal pour les systèmes <b>canoniques</b>, comme l’euro, mais pas en général : avec {1, 3, 4} et S = 6, le glouton donne 4 + 1 + 1 (3 pièces) alors que 3 + 3 suffit.</p>
+<p><b>Complexité.</b> O(S·k) pour k valeurs de pièces : pseudo-polynomiale.</p>
+<details class="cq"><summary>Comment compter le nombre de façons de rendre S ?</summary><p>On remplace le min par une somme, en bouclant sur les pièces à l’extérieur et sur s à l’intérieur (N[s] += N[s − c]), pour ne pas compter deux fois la même combinaison dans un ordre différent.</p></details>
+<details class="cq"><summary>Trouver un autre système de pièces où le glouton échoue.</summary><p>Par exemple {1, 5, 12} pour S = 15 : le glouton donne 12 + 1 + 1 + 1 (4 pièces), l’optimum est 5 + 5 + 5 (3 pièces).</p></details>
+<div class="retain"><b>À retenir.</b> M[s] = 1 + min M[s − c]. Une case dépend de plusieurs cases plus à gauche. Le glouton n’est optimal que pour certains systèmes de pièces.</div>` });
+
+COURSE.push({ id: 'sac', t: 'Sac à dos 0/1', h: `
+<p><b>Problème.</b> n objets de poids wᵢ et de valeur vᵢ, un sac de capacité C. Choisir des objets, chacun <b>au plus une fois</b>, de poids total ≤ C et de valeur totale maximale.</p>
+<p><b>Sous-problème.</b> K[i][c] : valeur maximale avec les i premiers objets et une capacité c. Deux paramètres : quels objets restent disponibles et la place restante.</p>
+<div class="formula">K[0][c] = 0<br>K[i][c] = K[i−1][c] si wᵢ &gt; c ; sinon max( K[i−1][c] , K[i−1][c − wᵢ] + vᵢ )</div>
+<pre class="code">def sac_a_dos(objets, C):          # objets = [(poids, valeur), ...]
+    n = len(objets)
+    K = [[0] * (C + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        w, v = objets[i - 1]
+        for c in range(C + 1):
+            K[i][c] = K[i - 1][c]
+            if w &lt;= c:
+                K[i][c] = max(K[i][c], K[i - 1][c - w] + v)
+    return K[n][C]</pre>
+<h3>Reconstruction</h3>
+<p>On part de K[n][C]. À la ligne i, si K[i][c] ≠ K[i−1][c], l’objet i a été pris : on le note et on remplace c par c − wᵢ ; sinon on remonte sans rien prendre.</p>
+<h3>Une seule ligne</h3>
+<p>Pour la valeur seule, une ligne suffit en parcourant c <b>par ordre décroissant</b> : K[c − w] est alors encore la valeur de la ligne précédente. En ordre croissant, un objet pourrait être pris plusieurs fois (sac à dos non borné, proche du rendu de monnaie).</p>
+<h3>Complexité</h3>
+<p>O(n·C) en temps et en mémoire. C’est <b>pseudo-polynomial</b> : C est une valeur, dont la taille d’écriture est log C ; le problème est NP-difficile. Le glouton par rapport valeur/poids n’est pas optimal : avec C = 5 et les objets 1:60, 2:100, 3:120, il obtient 160 au lieu de 220.</p>
+<details class="cq"><summary>Comment un algorithme en O(n·C) peut-il résoudre un problème NP-difficile ?</summary><p>La taille de l’entrée est de l’ordre de n·log C, pas C : si C est exponentiel en la taille de son écriture, n·C l’est aussi.</p></details>
+<details class="cq"><summary>Que change l’autorisation de reprendre plusieurs fois un objet ?</summary><p>La récurrence devient K[c] = max(K[c], K[c − wᵢ] + vᵢ) sur un seul indice, en parcourant c par ordre croissant.</p></details>
+<div class="retain"><b>À retenir.</b> Deux indices (objets, capacité). Prendre ou ne pas prendre l’objet i. Reconstruction en comparant avec la ligne du dessus. Coût O(n·C), pseudo-polynomial.</div>` });
 
 COURSE.push({ id: 'gloss', t: 'Vocabulaire', h: `
 <dl class="gloss">
@@ -1022,7 +1483,14 @@ COURSE.push({ id: 'gloss', t: 'Vocabulaire', h: `
 <dt>Sous-suite</dt><dd>Lettres d’un mot prises dans l’ordre, pas forcément consécutives.</dd>
 <dt>Distance d’édition</dt><dd>Nombre minimal d’insertions, suppressions et remplacements.</dd>
 <dt>Reconstruction</dt><dd>Retrouver une solution à partir du tableau calculé.</dd>
+<dt>Pile d’appels</dt><dd>Appels récursifs en attente de leurs sous-appels.</dd>
+<dt>Ensemble indépendant</dt><dd>Ensemble de sommets deux à deux non adjacents.</dd>
+<dt>Système canonique</dt><dd>Système de pièces pour lequel le rendu glouton est optimal (comme l’euro).</dd>
+<dt>Pseudo-polynomial</dt><dd>Polynomial en la valeur d’un paramètre (S, C), mais pas en la taille de son écriture.</dd>
+<dt>Cycle absorbant</dt><dd>Cycle de poids total négatif : les plus courtes distances ne sont plus définies.</dd>
 </dl>` });
+
+(function () { const ord = ['cadre', 'dico', 'hachage', 'principe', 'memo', 'mwis', 'monnaie', 'sac', 'partition', 'taches', 'mots', 'floyd', 'gloss']; COURSE.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); })();
 
 /* ---------- interface ---------- */
 const UI = { cur: 's1' };
@@ -1132,8 +1600,8 @@ function openDlg(title, body) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
 $('#bHelp').addEventListener('click', () => {
-  openDlg('Aide', h('div', { html: '<p>Six ateliers sur les dictionnaires et la programmation dynamique (ITC, CPGE 2e année) : hachage, mémoïsation, partition équilibrée, tâches pondérées, PLSC et distance d’édition, Floyd-Warshall.</p>' +
-    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li>Dans les ateliers à tableau, utilisez Précédent / Suivant pour remplir le tableau pas à pas, ou « Tout calculer » ; la dernière étape montre la reconstruction de la solution.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction ; <b>Cours</b> détaille le programme.</li></ul>' +
+  openDlg('Aide', h('div', { html: '<p>Neuf ateliers sur les dictionnaires et la programmation dynamique (ITC, CPGE 2e année) : hachage, mémoïsation (avec la pile d’appels de Fibonacci), ensemble indépendant, rendu de monnaie, sac à dos 0/1, partition équilibrée et somme cible, tâches pondérées, PLSC et distance d’édition, Floyd-Warshall.</p>' +
+    '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre du haut.</li><li>Dans les ateliers à tableau, utilisez Précédent / Suivant pour remplir le tableau pas à pas, ou « Tout calculer » ; la dernière étape montre la reconstruction de la solution. Les cases orange sont celles dont dépend la case en cours.</li><li>Plusieurs ateliers comparent la solution optimale à une stratégie gloutonne et indiquent le nombre d’appels d’une récursion sans mémoïsation.</li><li>Le bouton <b>Activité</b> affiche les consignes, un défi et un QCM avec correction ; <b>Cours</b> détaille le programme.</li></ul>' +
     '<h3>Vos données</h3><p>Les réponses au QCM sont mémorisées dans ce navigateur uniquement.</p>' }));
 });
 (function init() { AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); })();
