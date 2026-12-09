@@ -100,4 +100,17 @@
     <priority>0.8</priority>
   </url>
 
+
+  <url>
+    <loc>https://siicpgeamansur.github.io/ITC/parcours_graphes.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://siicpgeamansur.github.io/ITC/structures_controle.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>
